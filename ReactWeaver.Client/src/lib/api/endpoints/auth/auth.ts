@@ -8,8 +8,8 @@ import {
   queryOptions as queryOptionsBuilder,
   useMutation,
   useQuery,
-  useSuspenseQuery
-} from '@tanstack/react-query';
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -24,8 +24,8 @@ import type {
   UseQueryOptions,
   UseQueryResult,
   UseSuspenseQueryOptions,
-  UseSuspenseQueryResult
-} from '@tanstack/react-query';
+  UseSuspenseQueryResult,
+} from "@tanstack/react-query";
 
 import type {
   ConfirmEmailParams,
@@ -37,23 +37,18 @@ import type {
   ResendConfirmationEmailRequest,
   ResetPasswordRequest,
   UpdateUserInfoRequest,
-  UserResponse
-} from '../../models';
+  UserResponse,
+} from "../../models";
 
-import { customFetch } from '../../../custom-fetch';
-import type { ErrorType , BodyType } from '../../../custom-fetch';
-
-
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-
+import { customInstance } from "../../mutator/custom-instance";
+import type { ErrorType } from "../../mutator/custom-instance";
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
   for (const key of Object.keys(query)) {
     // The explicit queryKey always wins, matching the previous
     // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
+    if (key === "queryKey") continue;
     Object.defineProperty(result, key, {
       enumerable: true,
       configurable: true,
@@ -63,717 +58,658 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getRegisterUrl = () => {
-
-
-
-
-  return `/api/auth/register`
-}
-
-export const register = async (registerRequest: RegisterRequest, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<void>(getRegisterUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(registerRequest)
-  }
-);}
-
-
-
-
-
-export const getRegisterMutationKey = () => ['register'] as const;
-
-export const getRegisterMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,RegisterMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,RegisterMutationVariables, TContext> => {
-
-const mutationKey = getRegisterMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof register>>, RegisterMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  register(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RegisterMutationResult = NonNullable<Awaited<ReturnType<typeof register>>>
-    export type RegisterMutationBody = BodyType<RegisterRequest>
-    export type RegisterMutationError = ErrorType<ProblemDetails>
-    export type RegisterMutationVariables = {data: BodyType<RegisterRequest>}
-
-    export const useRegister = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,RegisterMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof register>>,
-        TError,
-        RegisterMutationVariables,
-        TContext
-      > => {
-      return useMutation(getRegisterMutationOptions(options), queryClient);
-    }
-    export const getLoginUrl = (params?: LoginParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
+export const register = (registerRequest: RegisterRequest, signal?: AbortSignal) => {
+  return customInstance<void>({
+    url: `/api/auth/register`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: registerRequest,
+    signal,
   });
+};
 
-  const stringifiedParams = normalizedParams.toString();
+export const getRegisterMutationKey = () => ["register"] as const;
 
-  return stringifiedParams.length > 0 ? `/api/auth/login?${stringifiedParams}` : `/api/auth/login`
-}
+export const getRegisterMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof register>>,
+    TError,
+    RegisterMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof register>>,
+  TError,
+  RegisterMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRegisterMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const login = async (loginRequest: LoginRequest,
-    params?: LoginParams, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof register>>,
+    RegisterMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
+    return register(data);
   };
-return customFetch<void>(getLoginUrl(params),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(loginRequest)
-  }
-);}
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type RegisterMutationResult = NonNullable<Awaited<ReturnType<typeof register>>>;
+export type RegisterMutationBody = RegisterRequest;
+export type RegisterMutationError = ErrorType<ProblemDetails>;
+export type RegisterMutationVariables = { data: RegisterRequest };
 
-
-
-export const getLoginMutationKey = () => ['login'] as const;
-
-export const getLoginMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,LoginMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,LoginMutationVariables, TContext> => {
-
-const mutationKey = getLoginMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof login>>, LoginMutationVariables> = (props) => {
-          const {data,params} = props ?? {};
-
-          return  login(data,params,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type LoginMutationResult = NonNullable<Awaited<ReturnType<typeof login>>>
-    export type LoginMutationBody = BodyType<LoginRequest>
-    export type LoginMutationError = ErrorType<ProblemDetails>
-    export type LoginMutationVariables = {data: BodyType<LoginRequest>;params?: LoginParams}
-
-    export const useLogin = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,LoginMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof login>>,
-        TError,
-        LoginMutationVariables,
-        TContext
-      > => {
-      return useMutation(getLoginMutationOptions(options), queryClient);
-    }
-    export const getLogoutUrl = () => {
-
-
-
-
-  return `/api/auth/logout`
-}
-
-export const logout = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
-
-  return customFetch<void>(getLogoutUrl(),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-);}
-
-
-
-
-
-export const getLogoutMutationKey = () => ['logout'] as const;
-
-export const getLogoutMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext> => {
-
-const mutationKey = getLogoutMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof logout>>, void> = () => {
-
-
-          return  logout(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type LogoutMutationResult = NonNullable<Awaited<ReturnType<typeof logout>>>
-
-    export type LogoutMutationError = ErrorType<ProblemDetails>
-
-
-    export const useLogout = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof logout>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getLogoutMutationOptions(options), queryClient);
-    }
-    export const getConfirmEmailUrl = (params?: ConfirmEmailParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
+export const useRegister = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof register>>,
+      TError,
+      RegisterMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof register>>,
+  TError,
+  RegisterMutationVariables,
+  TContext
+> => {
+  return useMutation(getRegisterMutationOptions(options), queryClient);
+};
+export const login = (loginRequest: LoginRequest, params?: LoginParams, signal?: AbortSignal) => {
+  return customInstance<void>({
+    url: `/api/auth/login`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: loginRequest,
+    params,
+    signal,
   });
+};
 
-  const stringifiedParams = normalizedParams.toString();
+export const getLoginMutationKey = () => ["login"] as const;
 
-  return stringifiedParams.length > 0 ? `/api/auth/confirmEmail?${stringifiedParams}` : `/api/auth/confirmEmail`
-}
+export const getLoginMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof login>>,
+    TError,
+    LoginMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof login>>,
+  TError,
+  LoginMutationVariables,
+  TContext
+> => {
+  const mutationKey = getLoginMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const confirmEmail = async (params?: ConfirmEmailParams, options?: Parameters<typeof customFetch>[1]): Promise<unknown> => {
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof login>>, LoginMutationVariables> = (
+    props,
+  ) => {
+    const { data, params } = props ?? {};
 
-  return customFetch<unknown>(getConfirmEmailUrl(params),
-  {
-    ...options,
-    method: 'GET'
+    return login(data, params);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
-  }
-);}
+export type LoginMutationResult = NonNullable<Awaited<ReturnType<typeof login>>>;
+export type LoginMutationBody = LoginRequest;
+export type LoginMutationError = ErrorType<ProblemDetails>;
+export type LoginMutationVariables = { data: LoginRequest; params?: LoginParams };
 
+export const useLogin = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof login>>,
+      TError,
+      LoginMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof login>>,
+  TError,
+  LoginMutationVariables,
+  TContext
+> => {
+  return useMutation(getLoginMutationOptions(options), queryClient);
+};
+export const logout = (signal?: AbortSignal) => {
+  return customInstance<void>({ url: `/api/auth/logout`, method: "POST", signal });
+};
 
+export const getLogoutMutationKey = () => ["logout"] as const;
 
+export const getLogoutMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError, void, TContext>;
+}): UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError, void, TContext> => {
+  const mutationKey = getLogoutMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof logout>>, void> = () => {
+    return logout();
+  };
 
-export const getConfirmEmailQueryKey = (params?: ConfirmEmailParams,) => {
-    return [
-    `/api/auth/confirmEmail`, ...(params ? [params] : [])
-    ] as const;
-    }
+  return { mutationFn, ...mutationOptions };
+};
 
+export type LogoutMutationResult = NonNullable<Awaited<ReturnType<typeof logout>>>;
 
-export const getConfirmEmailQueryOptions = <TData = Awaited<ReturnType<typeof confirmEmail>>, TError = ErrorType<void | ProblemDetails>>(params?: ConfirmEmailParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export type LogoutMutationError = ErrorType<ProblemDetails>;
+
+export const useLogout = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError, void, TContext>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<Awaited<ReturnType<typeof logout>>, TError, void, TContext> => {
+  return useMutation(getLogoutMutationOptions(options), queryClient);
+};
+export const confirmEmail = (params?: ConfirmEmailParams, signal?: AbortSignal) => {
+  return customInstance<unknown>({ url: `/api/auth/confirmEmail`, method: "GET", params, signal });
+};
+
+export const getConfirmEmailQueryKey = (params?: ConfirmEmailParams) => {
+  return [`/api/auth/confirmEmail`, ...(params ? [params] : [])] as const;
+};
+
+export const getConfirmEmailQueryOptions = <
+  TData = Awaited<ReturnType<typeof confirmEmail>>,
+  TError = ErrorType<void | ProblemDetails>,
+>(
+  params?: ConfirmEmailParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>>;
+  },
 ) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getConfirmEmailQueryKey(params);
 
-  const queryKey =  queryOptions?.queryKey ?? getConfirmEmailQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof confirmEmail>>> = ({ signal }) =>
+    confirmEmail(params, signal);
 
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof confirmEmail>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
+export type ConfirmEmailQueryResult = NonNullable<Awaited<ReturnType<typeof confirmEmail>>>;
+export type ConfirmEmailQueryError = ErrorType<void | ProblemDetails>;
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof confirmEmail>>> = ({ signal }) => confirmEmail(params, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ConfirmEmailQueryResult = NonNullable<Awaited<ReturnType<typeof confirmEmail>>>
-export type ConfirmEmailQueryError = ErrorType<void | ProblemDetails>
-
-
-export function useConfirmEmail<TData = Awaited<ReturnType<typeof confirmEmail>>, TError = ErrorType<void | ProblemDetails>>(
- params: undefined |  ConfirmEmailParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>> & Pick<
+export function useConfirmEmail<
+  TData = Awaited<ReturnType<typeof confirmEmail>>,
+  TError = ErrorType<void | ProblemDetails>,
+>(
+  params: undefined | ConfirmEmailParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof confirmEmail>>,
           TError,
           Awaited<ReturnType<typeof confirmEmail>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useConfirmEmail<TData = Awaited<ReturnType<typeof confirmEmail>>, TError = ErrorType<void | ProblemDetails>>(
- params?: ConfirmEmailParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>> & Pick<
+        >,
+        "initialData"
+      >;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useConfirmEmail<
+  TData = Awaited<ReturnType<typeof confirmEmail>>,
+  TError = ErrorType<void | ProblemDetails>,
+>(
+  params?: ConfirmEmailParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof confirmEmail>>,
           TError,
           Awaited<ReturnType<typeof confirmEmail>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useConfirmEmail<TData = Awaited<ReturnType<typeof confirmEmail>>, TError = ErrorType<void | ProblemDetails>>(
- params?: ConfirmEmailParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        "initialData"
+      >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useConfirmEmail<
+  TData = Awaited<ReturnType<typeof confirmEmail>>,
+  TError = ErrorType<void | ProblemDetails>,
+>(
+  params?: ConfirmEmailParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useConfirmEmail<
+  TData = Awaited<ReturnType<typeof confirmEmail>>,
+  TError = ErrorType<void | ProblemDetails>,
+>(
+  params?: ConfirmEmailParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getConfirmEmailQueryOptions(params, options);
 
-export function useConfirmEmail<TData = Awaited<ReturnType<typeof confirmEmail>>, TError = ErrorType<void | ProblemDetails>>(
- params?: ConfirmEmailParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getConfirmEmailQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-
-
-
-
-
-export const getConfirmEmailSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof confirmEmail>>, TError = ErrorType<void | ProblemDetails>>(params?: ConfirmEmailParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getConfirmEmailSuspenseQueryOptions = <
+  TData = Awaited<ReturnType<typeof confirmEmail>>,
+  TError = ErrorType<void | ProblemDetails>,
+>(
+  params?: ConfirmEmailParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>
+    >;
+  },
 ) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getConfirmEmailQueryKey(params);
 
-  const queryKey =  queryOptions?.queryKey ?? getConfirmEmailQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof confirmEmail>>> = ({ signal }) =>
+    confirmEmail(params, signal);
 
+  return queryOptionsBuilder({
+    queryKey,
+    ...queryOptions,
+    queryFn: queryOptions?.queryFn ?? queryFn,
+  }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  } & {
+    throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
+  };
+};
 
+export type ConfirmEmailSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof confirmEmail>>>;
+export type ConfirmEmailSuspenseQueryError = ErrorType<void | ProblemDetails>;
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof confirmEmail>>> = ({ signal }) => confirmEmail(params, { signal, ...requestOptions });
+export function useConfirmEmailSuspense<
+  TData = Awaited<ReturnType<typeof confirmEmail>>,
+  TError = ErrorType<void | ProblemDetails>,
+>(
+  params: undefined | ConfirmEmailParams,
+  options: {
+    query: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useConfirmEmailSuspense<
+  TData = Awaited<ReturnType<typeof confirmEmail>>,
+  TError = ErrorType<void | ProblemDetails>,
+>(
+  params?: ConfirmEmailParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useConfirmEmailSuspense<
+  TData = Awaited<ReturnType<typeof confirmEmail>>,
+  TError = ErrorType<void | ProblemDetails>,
+>(
+  params?: ConfirmEmailParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useConfirmEmailSuspense<
+  TData = Awaited<ReturnType<typeof confirmEmail>>,
+  TError = ErrorType<void | ProblemDetails>,
+>(
+  params?: ConfirmEmailParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getConfirmEmailSuspenseQueryOptions(params, options);
 
-
-
-
-
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
-}
-
-export type ConfirmEmailSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof confirmEmail>>>
-export type ConfirmEmailSuspenseQueryError = ErrorType<void | ProblemDetails>
-
-
-export function useConfirmEmailSuspense<TData = Awaited<ReturnType<typeof confirmEmail>>, TError = ErrorType<void | ProblemDetails>>(
- params: undefined |  ConfirmEmailParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useConfirmEmailSuspense<TData = Awaited<ReturnType<typeof confirmEmail>>, TError = ErrorType<void | ProblemDetails>>(
- params?: ConfirmEmailParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useConfirmEmailSuspense<TData = Awaited<ReturnType<typeof confirmEmail>>, TError = ErrorType<void | ProblemDetails>>(
- params?: ConfirmEmailParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
-export function useConfirmEmailSuspense<TData = Awaited<ReturnType<typeof confirmEmail>>, TError = ErrorType<void | ProblemDetails>>(
- params?: ConfirmEmailParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof confirmEmail>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getConfirmEmailSuspenseQueryOptions(params,options)
-
-  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const resendConfirmationEmail = (
+  resendConfirmationEmailRequest: ResendConfirmationEmailRequest,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>({
+    url: `/api/auth/resendConfirmationEmail`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: resendConfirmationEmailRequest,
+    signal,
+  });
+};
 
+export const getResendConfirmationEmailMutationKey = () => ["resendConfirmationEmail"] as const;
 
+export const getResendConfirmationEmailMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof resendConfirmationEmail>>,
+    TError,
+    ResendConfirmationEmailMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof resendConfirmationEmail>>,
+  TError,
+  ResendConfirmationEmailMutationVariables,
+  TContext
+> => {
+  const mutationKey = getResendConfirmationEmailMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof resendConfirmationEmail>>,
+    ResendConfirmationEmailMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
 
-
-export const getResendConfirmationEmailUrl = () => {
-
-
-
-
-  return `/api/auth/resendConfirmationEmail`
-}
-
-export const resendConfirmationEmail = async (resendConfirmationEmailRequest: ResendConfirmationEmailRequest, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
+    return resendConfirmationEmail(data);
   };
-return customFetch<void>(getResendConfirmationEmailUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(resendConfirmationEmailRequest)
-  }
-);}
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ResendConfirmationEmailMutationResult = NonNullable<
+  Awaited<ReturnType<typeof resendConfirmationEmail>>
+>;
+export type ResendConfirmationEmailMutationBody = ResendConfirmationEmailRequest;
+export type ResendConfirmationEmailMutationError = ErrorType<ProblemDetails>;
+export type ResendConfirmationEmailMutationVariables = { data: ResendConfirmationEmailRequest };
 
+export const useResendConfirmationEmail = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof resendConfirmationEmail>>,
+      TError,
+      ResendConfirmationEmailMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof resendConfirmationEmail>>,
+  TError,
+  ResendConfirmationEmailMutationVariables,
+  TContext
+> => {
+  return useMutation(getResendConfirmationEmailMutationOptions(options), queryClient);
+};
+export const forgotPassword = (
+  forgotPasswordRequest: ForgotPasswordRequest,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>({
+    url: `/api/auth/forgotPassword`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: forgotPasswordRequest,
+    signal,
+  });
+};
 
+export const getForgotPasswordMutationKey = () => ["forgotPassword"] as const;
 
-export const getResendConfirmationEmailMutationKey = () => ['resendConfirmationEmail'] as const;
+export const getForgotPasswordMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof forgotPassword>>,
+    TError,
+    ForgotPasswordMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof forgotPassword>>,
+  TError,
+  ForgotPasswordMutationVariables,
+  TContext
+> => {
+  const mutationKey = getForgotPasswordMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getResendConfirmationEmailMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resendConfirmationEmail>>, TError,ResendConfirmationEmailMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof resendConfirmationEmail>>, TError,ResendConfirmationEmailMutationVariables, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof forgotPassword>>,
+    ForgotPasswordMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = getResendConfirmationEmailMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resendConfirmationEmail>>, ResendConfirmationEmailMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  resendConfirmationEmail(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ResendConfirmationEmailMutationResult = NonNullable<Awaited<ReturnType<typeof resendConfirmationEmail>>>
-    export type ResendConfirmationEmailMutationBody = BodyType<ResendConfirmationEmailRequest>
-    export type ResendConfirmationEmailMutationError = ErrorType<ProblemDetails>
-    export type ResendConfirmationEmailMutationVariables = {data: BodyType<ResendConfirmationEmailRequest>}
-
-    export const useResendConfirmationEmail = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resendConfirmationEmail>>, TError,ResendConfirmationEmailMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof resendConfirmationEmail>>,
-        TError,
-        ResendConfirmationEmailMutationVariables,
-        TContext
-      > => {
-      return useMutation(getResendConfirmationEmailMutationOptions(options), queryClient);
-    }
-    export const getForgotPasswordUrl = () => {
-
-
-
-
-  return `/api/auth/forgotPassword`
-}
-
-export const forgotPassword = async (forgotPasswordRequest: ForgotPasswordRequest, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
+    return forgotPassword(data);
   };
-return customFetch<void>(getForgotPasswordUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(forgotPasswordRequest)
-  }
-);}
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ForgotPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof forgotPassword>>>;
+export type ForgotPasswordMutationBody = ForgotPasswordRequest;
+export type ForgotPasswordMutationError = ErrorType<ProblemDetails>;
+export type ForgotPasswordMutationVariables = { data: ForgotPasswordRequest };
 
+export const useForgotPassword = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof forgotPassword>>,
+      TError,
+      ForgotPasswordMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof forgotPassword>>,
+  TError,
+  ForgotPasswordMutationVariables,
+  TContext
+> => {
+  return useMutation(getForgotPasswordMutationOptions(options), queryClient);
+};
+export const resetPassword = (resetPasswordRequest: ResetPasswordRequest, signal?: AbortSignal) => {
+  return customInstance<void>({
+    url: `/api/auth/resetPassword`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: resetPasswordRequest,
+    signal,
+  });
+};
 
+export const getResetPasswordMutationKey = () => ["resetPassword"] as const;
 
-export const getForgotPasswordMutationKey = () => ['forgotPassword'] as const;
+export const getResetPasswordMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof resetPassword>>,
+    TError,
+    ResetPasswordMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof resetPassword>>,
+  TError,
+  ResetPasswordMutationVariables,
+  TContext
+> => {
+  const mutationKey = getResetPasswordMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getForgotPasswordMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof forgotPassword>>, TError,ForgotPasswordMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof forgotPassword>>, TError,ForgotPasswordMutationVariables, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof resetPassword>>,
+    ResetPasswordMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = getForgotPasswordMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof forgotPassword>>, ForgotPasswordMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  forgotPassword(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ForgotPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof forgotPassword>>>
-    export type ForgotPasswordMutationBody = BodyType<ForgotPasswordRequest>
-    export type ForgotPasswordMutationError = ErrorType<ProblemDetails>
-    export type ForgotPasswordMutationVariables = {data: BodyType<ForgotPasswordRequest>}
-
-    export const useForgotPassword = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof forgotPassword>>, TError,ForgotPasswordMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof forgotPassword>>,
-        TError,
-        ForgotPasswordMutationVariables,
-        TContext
-      > => {
-      return useMutation(getForgotPasswordMutationOptions(options), queryClient);
-    }
-    export const getResetPasswordUrl = () => {
-
-
-
-
-  return `/api/auth/resetPassword`
-}
-
-export const resetPassword = async (resetPasswordRequest: ResetPasswordRequest, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
+    return resetPassword(data);
   };
-return customFetch<void>(getResetPasswordUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(resetPasswordRequest)
-  }
-);}
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ResetPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof resetPassword>>>;
+export type ResetPasswordMutationBody = ResetPasswordRequest;
+export type ResetPasswordMutationError = ErrorType<ProblemDetails>;
+export type ResetPasswordMutationVariables = { data: ResetPasswordRequest };
 
+export const useResetPassword = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof resetPassword>>,
+      TError,
+      ResetPasswordMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof resetPassword>>,
+  TError,
+  ResetPasswordMutationVariables,
+  TContext
+> => {
+  return useMutation(getResetPasswordMutationOptions(options), queryClient);
+};
+export const updateInfo = (updateUserInfoRequest: UpdateUserInfoRequest, signal?: AbortSignal) => {
+  return customInstance<UserResponse>({
+    url: `/api/auth/info`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: updateUserInfoRequest,
+    signal,
+  });
+};
 
+export const getUpdateInfoMutationKey = () => ["updateInfo"] as const;
 
-export const getResetPasswordMutationKey = () => ['resetPassword'] as const;
+export const getUpdateInfoMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateInfo>>,
+    TError,
+    UpdateInfoMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateInfo>>,
+  TError,
+  UpdateInfoMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateInfoMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getResetPasswordMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetPassword>>, TError,ResetPasswordMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof resetPassword>>, TError,ResetPasswordMutationVariables, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateInfo>>,
+    UpdateInfoMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = getResetPasswordMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetPassword>>, ResetPasswordMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  resetPassword(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ResetPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof resetPassword>>>
-    export type ResetPasswordMutationBody = BodyType<ResetPasswordRequest>
-    export type ResetPasswordMutationError = ErrorType<ProblemDetails>
-    export type ResetPasswordMutationVariables = {data: BodyType<ResetPasswordRequest>}
-
-    export const useResetPassword = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetPassword>>, TError,ResetPasswordMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof resetPassword>>,
-        TError,
-        ResetPasswordMutationVariables,
-        TContext
-      > => {
-      return useMutation(getResetPasswordMutationOptions(options), queryClient);
-    }
-    export const getUpdateInfoUrl = () => {
-
-
-
-
-  return `/api/auth/info`
-}
-
-export const updateInfo = async (updateUserInfoRequest: UpdateUserInfoRequest, options?: Parameters<typeof customFetch>[1]): Promise<UserResponse> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
+    return updateInfo(data);
   };
-return customFetch<UserResponse>(getUpdateInfoUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateUserInfoRequest)
-  }
-);}
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type UpdateInfoMutationResult = NonNullable<Awaited<ReturnType<typeof updateInfo>>>;
+export type UpdateInfoMutationBody = UpdateUserInfoRequest;
+export type UpdateInfoMutationError = ErrorType<ProblemDetails>;
+export type UpdateInfoMutationVariables = { data: UpdateUserInfoRequest };
 
-
-
-export const getUpdateInfoMutationKey = () => ['updateInfo'] as const;
-
-export const getUpdateInfoMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateInfo>>, TError,UpdateInfoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof updateInfo>>, TError,UpdateInfoMutationVariables, TContext> => {
-
-const mutationKey = getUpdateInfoMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateInfo>>, UpdateInfoMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  updateInfo(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type UpdateInfoMutationResult = NonNullable<Awaited<ReturnType<typeof updateInfo>>>
-    export type UpdateInfoMutationBody = BodyType<UpdateUserInfoRequest>
-    export type UpdateInfoMutationError = ErrorType<ProblemDetails>
-    export type UpdateInfoMutationVariables = {data: BodyType<UpdateUserInfoRequest>}
-
-    export const useUpdateInfo = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateInfo>>, TError,UpdateInfoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof updateInfo>>,
-        TError,
-        UpdateInfoMutationVariables,
-        TContext
-      > => {
-      return useMutation(getUpdateInfoMutationOptions(options), queryClient);
-    }
+export const useUpdateInfo = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateInfo>>,
+      TError,
+      UpdateInfoMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateInfo>>,
+  TError,
+  UpdateInfoMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdateInfoMutationOptions(options), queryClient);
+};

@@ -1,28 +1,36 @@
 import { DropdownMenuItem } from "#src/components/ui/dropdown-menu.tsx";
 import { Spinner } from "#src/components/ui/spinner.tsx";
-import {
-  getGetCurrentUserQueryKey,
-  getLogoutMutationOptions,
-} from "#src/lib/api/endpoints/index.ts";
+import { toast } from "#src/components/ui/toast.tsx";
+import { getGetCurrentUserQueryKey, useLogout } from "#src/lib/api/endpoints/index.ts";
 import { m } from "#src/lib/i18n/paraglide/messages.js";
 import { SignOutIcon } from "@phosphor-icons/react";
-import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { toast } from "#src/components/ui/toast.tsx";
 
 export function LogoutMenuItem() {
   const navigate = useNavigate();
-  const logout = useMutation({
-    ...getLogoutMutationOptions(),
-    async onSuccess() {
-      toast.add({ type: "success", title: m.auth_logged_out() });
-      await navigate({ to: "/" });
-    },
-    onError(error) {
-      toast.add({ type: "error", title: error.title, description: error.detail });
-    },
-    meta: {
-      invalidatesQuery: getGetCurrentUserQueryKey(),
+  const logout = useLogout({
+    mutation: {
+      async onSuccess() {
+        toast.add({ type: "success", title: m.auth_logged_out() });
+        await navigate({ to: "/" });
+      },
+      onError(error) {
+        if (error.response?.data.detail) {
+          toast.add({
+            type: "error",
+            title: error.response.data.title,
+            description: error.response.data.detail,
+          });
+        } else {
+          toast.add({
+            type: "error",
+            title: m.common_error_occurred(),
+          });
+        }
+      },
+      meta: {
+        invalidatesQuery: getGetCurrentUserQueryKey(),
+      },
     },
   });
 

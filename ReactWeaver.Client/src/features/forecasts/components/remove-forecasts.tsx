@@ -12,18 +12,18 @@ import {
 import { Button } from "#src/components/ui/button.tsx";
 import {
   getGetWeatherForecastsQueryKey,
-  getRemoveWeatherForecastsMutationOptions,
+  useRemoveWeatherForecasts,
 } from "#src/lib/api/endpoints/index.ts";
 import type { RemoveWeatherForecastsRequest } from "#src/lib/api/models/index.ts";
 import { m } from "#src/lib/i18n/paraglide/messages.js";
 import { TrashSimpleIcon } from "@phosphor-icons/react";
-import { useMutation } from "@tanstack/react-query";
 
 export function RemoveForecasts(props: RemoveWeatherForecastsRequest) {
-  const removeForecasts = useMutation({
-    ...getRemoveWeatherForecastsMutationOptions(),
-    meta: {
-      invalidatesQuery: getGetWeatherForecastsQueryKey(),
+  const removeForecasts = useRemoveWeatherForecasts({
+    mutation: {
+      meta: {
+        invalidatesQuery: getGetWeatherForecastsQueryKey(),
+      },
     },
   });
 

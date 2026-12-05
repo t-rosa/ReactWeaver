@@ -1,5 +1,5 @@
 {
-  "openapi": "3.1.1",
+  "openapi": "3.2.0",
   "info": {
     "title": "ReactWeaver.Server | v1",
     "version": "1.0.0"
@@ -1309,8 +1309,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "400": {
+            "description": "Bad Request",
             "content": {
               "text/plain": {
                 "schema": {
@@ -1329,8 +1329,8 @@
               }
             }
           },
-          "400": {
-            "description": "Bad Request",
+          "404": {
+            "description": "Not Found",
             "content": {
               "text/plain": {
                 "schema": {
@@ -1657,13 +1657,13 @@
   },
   "tags": [
     {
-      "name": "WeatherForecasts"
+      "name": "Auth"
     },
     {
       "name": "Users"
     },
     {
-      "name": "Auth"
+      "name": "WeatherForecasts"
     }
   ]
 }

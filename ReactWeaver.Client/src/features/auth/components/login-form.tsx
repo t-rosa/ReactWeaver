@@ -2,14 +2,13 @@ import { Button } from "#src/components/ui/button.tsx";
 import { Field, FieldError, FieldGroup, FieldLabel } from "#src/components/ui/field.tsx";
 import { Input } from "#src/components/ui/input.tsx";
 import { Spinner } from "#src/components/ui/spinner.tsx";
-import { getLoginMutationOptions } from "#src/lib/api/endpoints/index.ts";
+import { toast } from "#src/components/ui/toast.tsx";
 import * as AuthCard from "#src/features/auth/components/auth-card.tsx";
+import { useLogin } from "#src/lib/api/endpoints/auth/auth.ts";
 import { m } from "#src/lib/i18n/paraglide/messages.js";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "#src/components/ui/toast.tsx";
 import * as z from "zod";
 
 const formSchema = z.object({
@@ -40,15 +39,18 @@ export function LoginForm() {
     },
   });
 
-  const login = useMutation({
-    ...getLoginMutationOptions(),
-    onError(error) {
-      toast.add({ type: "error", title: m.common_error_occurred() });
-      form.setError("root", { message: error.detail ?? m.common_error_occurred() });
-    },
-    async onSuccess() {
-      toast.add({ type: "success", title: m.auth_connected() });
-      await navigate({ to: "/dashboard" });
+  const login = useLogin({
+    mutation: {
+      onError(error) {
+        toast.add({ type: "error", title: m.common_error_occurred() });
+        form.setError("root", {
+          message: error.response?.data.detail ?? m.common_error_occurred(),
+        });
+      },
+      async onSuccess() {
+        toast.add({ type: "success", title: m.auth_connected() });
+        await navigate({ to: "/dashboard" });
+      },
     },
   });
 

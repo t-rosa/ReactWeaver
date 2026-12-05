@@ -5,19 +5,19 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export * from './confirmEmailParams';
-export * from './createWeatherForecastRequest';
-export * from './forgotPasswordRequest';
-export * from './iFormFile';
-export * from './loginParams';
-export * from './loginRequest';
-export * from './problemDetails';
-export * from './registerRequest';
-export * from './removeWeatherForecastsRequest';
-export * from './resendConfirmationEmailRequest';
-export * from './resetPasswordRequest';
-export * from './updateUserInfoRequest';
-export * from './updateWeatherForecastRequest';
-export * from './uploadAvatarBody';
-export * from './userResponse';
-export * from './weatherForecastResponse';
+export * from "./confirmEmailParams";
+export * from "./createWeatherForecastRequest";
+export * from "./forgotPasswordRequest";
+export * from "./iFormFile";
+export * from "./loginParams";
+export * from "./loginRequest";
+export * from "./problemDetails";
+export * from "./registerRequest";
+export * from "./removeWeatherForecastsRequest";
+export * from "./resendConfirmationEmailRequest";
+export * from "./resetPasswordRequest";
+export * from "./updateUserInfoRequest";
+export * from "./updateWeatherForecastRequest";
+export * from "./uploadAvatarBody";
+export * from "./userResponse";
+export * from "./weatherForecastResponse";

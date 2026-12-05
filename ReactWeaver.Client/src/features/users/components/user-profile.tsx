@@ -10,28 +10,19 @@ import {
   ItemTitle,
 } from "#src/components/ui/item.tsx";
 import { useUser } from "#src/features/auth/hooks/use-user.ts";
-import {
-  getGetCurrentUserQueryKey,
-  getUploadAvatarMutationOptions,
-} from "#src/lib/api/endpoints/index.ts";
+import { getGetCurrentUserQueryKey, useUploadAvatar } from "#src/lib/api/endpoints/index.ts";
 import { m } from "#src/lib/i18n/paraglide/messages.js";
-import { useMutation } from "@tanstack/react-query";
 import * as React from "react";
 
 export function UserProfile() {
   const { user } = useUser();
   const ref = React.useRef<HTMLInputElement>(null);
 
-  const upload = useMutation({
-    ...getUploadAvatarMutationOptions(),
-    onSuccess(data) {
-      console.log(data);
-    },
-    onError(data) {
-      console.log(data);
-    },
-    meta: {
-      invalidatesQuery: getGetCurrentUserQueryKey(),
+  const upload = useUploadAvatar({
+    mutation: {
+      meta: {
+        invalidatesQuery: getGetCurrentUserQueryKey(),
+      },
     },
   });
 

@@ -8,8 +8,8 @@ import {
   queryOptions as queryOptionsBuilder,
   useMutation,
   useQuery,
-  useSuspenseQuery
-} from '@tanstack/react-query';
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -24,31 +24,26 @@ import type {
   UseQueryOptions,
   UseQueryResult,
   UseSuspenseQueryOptions,
-  UseSuspenseQueryResult
-} from '@tanstack/react-query';
+  UseSuspenseQueryResult,
+} from "@tanstack/react-query";
 
 import type {
   CreateWeatherForecastRequest,
   ProblemDetails,
   RemoveWeatherForecastsRequest,
   UpdateWeatherForecastRequest,
-  WeatherForecastResponse
-} from '../../models';
+  WeatherForecastResponse,
+} from "../../models";
 
-import { customFetch } from '../../../custom-fetch';
-import type { ErrorType , BodyType } from '../../../custom-fetch';
-
-
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-
+import { customInstance } from "../../mutator/custom-instance";
+import type { ErrorType } from "../../mutator/custom-instance";
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
   for (const key of Object.keys(query)) {
     // The explicit queryKey always wins, matching the previous
     // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
+    if (key === "queryKey") continue;
     Object.defineProperty(result, key, {
       enumerable: true,
       configurable: true,
@@ -58,606 +53,691 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getGetWeatherForecastsUrl = () => {
-
-
-
-
-  return `/api/weather-forecasts`
-}
-
-export const getWeatherForecasts = async ( options?: Parameters<typeof customFetch>[1]): Promise<WeatherForecastResponse[]> => {
-
-  return customFetch<WeatherForecastResponse[]>(getGetWeatherForecastsUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
+export const getWeatherForecasts = (signal?: AbortSignal) => {
+  return customInstance<WeatherForecastResponse[]>({
+    url: `/api/weather-forecasts`,
+    method: "GET",
+    signal,
+  });
+};
 
 export const getGetWeatherForecastsQueryKey = () => {
-    return [
-    `/api/weather-forecasts`
-    ] as const;
-    }
+  return [`/api/weather-forecasts`] as const;
+};
 
+export const getGetWeatherForecastsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWeatherForecasts>>,
+  TError = ErrorType<ProblemDetails>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>>;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-export const getGetWeatherForecastsQueryOptions = <TData = Awaited<ReturnType<typeof getWeatherForecasts>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
+  const queryKey = queryOptions?.queryKey ?? getGetWeatherForecastsQueryKey();
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWeatherForecasts>>> = ({ signal }) =>
+    getWeatherForecasts(signal);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetWeatherForecastsQueryKey();
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWeatherForecasts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
+export type GetWeatherForecastsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWeatherForecasts>>
+>;
+export type GetWeatherForecastsQueryError = ErrorType<ProblemDetails>;
 
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWeatherForecasts>>> = ({ signal }) => getWeatherForecasts({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetWeatherForecastsQueryResult = NonNullable<Awaited<ReturnType<typeof getWeatherForecasts>>>
-export type GetWeatherForecastsQueryError = ErrorType<ProblemDetails>
-
-
-export function useGetWeatherForecasts<TData = Awaited<ReturnType<typeof getWeatherForecasts>>, TError = ErrorType<ProblemDetails>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>> & Pick<
+export function useGetWeatherForecasts<
+  TData = Awaited<ReturnType<typeof getWeatherForecasts>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>
+    > &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWeatherForecasts>>,
           TError,
           Awaited<ReturnType<typeof getWeatherForecasts>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWeatherForecasts<TData = Awaited<ReturnType<typeof getWeatherForecasts>>, TError = ErrorType<ProblemDetails>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>> & Pick<
+        >,
+        "initialData"
+      >;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWeatherForecasts<
+  TData = Awaited<ReturnType<typeof getWeatherForecasts>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>
+    > &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWeatherForecasts>>,
           TError,
           Awaited<ReturnType<typeof getWeatherForecasts>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWeatherForecasts<TData = Awaited<ReturnType<typeof getWeatherForecasts>>, TError = ErrorType<ProblemDetails>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        "initialData"
+      >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWeatherForecasts<
+  TData = Awaited<ReturnType<typeof getWeatherForecasts>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWeatherForecasts<
+  TData = Awaited<ReturnType<typeof getWeatherForecasts>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetWeatherForecastsQueryOptions(options);
 
-export function useGetWeatherForecasts<TData = Awaited<ReturnType<typeof getWeatherForecasts>>, TError = ErrorType<ProblemDetails>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetWeatherForecastsQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getGetWeatherForecastsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof getWeatherForecasts>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetWeatherForecastsQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWeatherForecasts>>> = ({ signal }) => getWeatherForecasts({ signal, ...requestOptions });
-
-
-
-
-
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
-}
-
-export type GetWeatherForecastsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getWeatherForecasts>>>
-export type GetWeatherForecastsSuspenseQueryError = ErrorType<ProblemDetails>
-
-
-export function useGetWeatherForecastsSuspense<TData = Awaited<ReturnType<typeof getWeatherForecasts>>, TError = ErrorType<ProblemDetails>>(
-  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWeatherForecastsSuspense<TData = Awaited<ReturnType<typeof getWeatherForecasts>>, TError = ErrorType<ProblemDetails>>(
-  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWeatherForecastsSuspense<TData = Awaited<ReturnType<typeof getWeatherForecasts>>, TError = ErrorType<ProblemDetails>>(
-  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
-export function useGetWeatherForecastsSuspense<TData = Awaited<ReturnType<typeof getWeatherForecasts>>, TError = ErrorType<ProblemDetails>>(
-  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetWeatherForecastsSuspenseQueryOptions(options)
-
-  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getCreateWeatherForecastUrl = () => {
-
-
-
-
-  return `/api/weather-forecasts`
-}
-
-export const createWeatherForecast = async (createWeatherForecastRequest: CreateWeatherForecastRequest, options?: Parameters<typeof customFetch>[1]): Promise<WeatherForecastResponse> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
   };
-return customFetch<WeatherForecastResponse>(getCreateWeatherForecastUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createWeatherForecastRequest)
-  }
-);}
 
-
-
-
-
-export const getCreateWeatherForecastMutationKey = () => ['createWeatherForecast'] as const;
-
-export const getCreateWeatherForecastMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWeatherForecast>>, TError,CreateWeatherForecastMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createWeatherForecast>>, TError,CreateWeatherForecastMutationVariables, TContext> => {
-
-const mutationKey = getCreateWeatherForecastMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createWeatherForecast>>, CreateWeatherForecastMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  createWeatherForecast(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CreateWeatherForecastMutationResult = NonNullable<Awaited<ReturnType<typeof createWeatherForecast>>>
-    export type CreateWeatherForecastMutationBody = BodyType<CreateWeatherForecastRequest>
-    export type CreateWeatherForecastMutationError = ErrorType<ProblemDetails>
-    export type CreateWeatherForecastMutationVariables = {data: BodyType<CreateWeatherForecastRequest>}
-
-    export const useCreateWeatherForecast = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWeatherForecast>>, TError,CreateWeatherForecastMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof createWeatherForecast>>,
-        TError,
-        CreateWeatherForecastMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCreateWeatherForecastMutationOptions(options), queryClient);
-    }
-    export const getGetWeatherForecastUrl = (id: string,) => {
-
-
-
-
-  return `/api/weather-forecasts/${id}`
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getWeatherForecast = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<WeatherForecastResponse> => {
+export const getGetWeatherForecastsSuspenseQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWeatherForecasts>>,
+  TError = ErrorType<ProblemDetails>,
+>(options?: {
+  query?: Partial<
+    UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-  return customFetch<WeatherForecastResponse>(getGetWeatherForecastUrl(id),
-  {
-    ...options,
-    method: 'GET'
+  const queryKey = queryOptions?.queryKey ?? getGetWeatherForecastsQueryKey();
 
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWeatherForecasts>>> = ({ signal }) =>
+    getWeatherForecasts(signal);
 
-  }
-);}
+  return queryOptionsBuilder({
+    queryKey,
+    ...queryOptions,
+    queryFn: queryOptions?.queryFn ?? queryFn,
+  }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  } & {
+    throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
+  };
+};
 
+export type GetWeatherForecastsSuspenseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWeatherForecasts>>
+>;
+export type GetWeatherForecastsSuspenseQueryError = ErrorType<ProblemDetails>;
 
+export function useGetWeatherForecastsSuspense<
+  TData = Awaited<ReturnType<typeof getWeatherForecasts>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options: {
+    query: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWeatherForecastsSuspense<
+  TData = Awaited<ReturnType<typeof getWeatherForecasts>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWeatherForecastsSuspense<
+  TData = Awaited<ReturnType<typeof getWeatherForecasts>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWeatherForecastsSuspense<
+  TData = Awaited<ReturnType<typeof getWeatherForecasts>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecasts>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetWeatherForecastsSuspenseQueryOptions(options);
 
+  const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
 
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
-export const getGetWeatherForecastQueryKey = (id: string,) => {
-    return [
-    `/api/weather-forecasts/${id}`
-    ] as const;
-    }
-
-
-export const getGetWeatherForecastQueryOptions = <TData = Awaited<ReturnType<typeof getWeatherForecast>>, TError = ErrorType<ProblemDetails>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const createWeatherForecast = (
+  createWeatherForecastRequest: CreateWeatherForecastRequest,
+  signal?: AbortSignal,
 ) => {
+  return customInstance<WeatherForecastResponse>({
+    url: `/api/weather-forecasts`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: createWeatherForecastRequest,
+    signal,
+  });
+};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+export const getCreateWeatherForecastMutationKey = () => ["createWeatherForecast"] as const;
 
-  const queryKey =  queryOptions?.queryKey ?? getGetWeatherForecastQueryKey(id);
+export const getCreateWeatherForecastMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createWeatherForecast>>,
+    TError,
+    CreateWeatherForecastMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createWeatherForecast>>,
+  TError,
+  CreateWeatherForecastMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateWeatherForecastMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createWeatherForecast>>,
+    CreateWeatherForecastMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return createWeatherForecast(data);
+  };
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWeatherForecast>>> = ({ signal }) => getWeatherForecast(id, { signal, ...requestOptions });
+  return { mutationFn, ...mutationOptions };
+};
 
+export type CreateWeatherForecastMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createWeatherForecast>>
+>;
+export type CreateWeatherForecastMutationBody = CreateWeatherForecastRequest;
+export type CreateWeatherForecastMutationError = ErrorType<ProblemDetails>;
+export type CreateWeatherForecastMutationVariables = { data: CreateWeatherForecastRequest };
 
+export const useCreateWeatherForecast = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createWeatherForecast>>,
+      TError,
+      CreateWeatherForecastMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createWeatherForecast>>,
+  TError,
+  CreateWeatherForecastMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateWeatherForecastMutationOptions(options), queryClient);
+};
+export const getWeatherForecast = (id: string, signal?: AbortSignal) => {
+  return customInstance<WeatherForecastResponse>({
+    url: `/api/weather-forecasts/${id}`,
+    method: "GET",
+    signal,
+  });
+};
 
+export const getGetWeatherForecastQueryKey = (id: string) => {
+  return [`/api/weather-forecasts/${id}`] as const;
+};
 
+export const getGetWeatherForecastQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWeatherForecast>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>>;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
+  const queryKey = queryOptions?.queryKey ?? getGetWeatherForecastQueryKey(id);
 
-export type GetWeatherForecastQueryResult = NonNullable<Awaited<ReturnType<typeof getWeatherForecast>>>
-export type GetWeatherForecastQueryError = ErrorType<ProblemDetails>
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWeatherForecast>>> = ({ signal }) =>
+    getWeatherForecast(id, signal);
 
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
 
-export function useGetWeatherForecast<TData = Awaited<ReturnType<typeof getWeatherForecast>>, TError = ErrorType<ProblemDetails>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>> & Pick<
+export type GetWeatherForecastQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWeatherForecast>>
+>;
+export type GetWeatherForecastQueryError = ErrorType<ProblemDetails>;
+
+export function useGetWeatherForecast<
+  TData = Awaited<ReturnType<typeof getWeatherForecast>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWeatherForecast>>,
           TError,
           Awaited<ReturnType<typeof getWeatherForecast>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWeatherForecast<TData = Awaited<ReturnType<typeof getWeatherForecast>>, TError = ErrorType<ProblemDetails>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>> & Pick<
+        >,
+        "initialData"
+      >;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWeatherForecast<
+  TData = Awaited<ReturnType<typeof getWeatherForecast>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>
+    > &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWeatherForecast>>,
           TError,
           Awaited<ReturnType<typeof getWeatherForecast>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWeatherForecast<TData = Awaited<ReturnType<typeof getWeatherForecast>>, TError = ErrorType<ProblemDetails>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        "initialData"
+      >;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWeatherForecast<
+  TData = Awaited<ReturnType<typeof getWeatherForecast>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWeatherForecast<
+  TData = Awaited<ReturnType<typeof getWeatherForecast>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetWeatherForecastQueryOptions(id, options);
 
-export function useGetWeatherForecast<TData = Awaited<ReturnType<typeof getWeatherForecast>>, TError = ErrorType<ProblemDetails>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetWeatherForecastQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-
-
-
-
-
-export const getGetWeatherForecastSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof getWeatherForecast>>, TError = ErrorType<ProblemDetails>>(id: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getGetWeatherForecastSuspenseQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWeatherForecast>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>
+    >;
+  },
 ) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetWeatherForecastQueryKey(id);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetWeatherForecastQueryKey(id);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWeatherForecast>>> = ({ signal }) =>
+    getWeatherForecast(id, signal);
 
+  return queryOptionsBuilder({
+    queryKey,
+    ...queryOptions,
+    queryFn: queryOptions?.queryFn ?? queryFn,
+  }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  } & {
+    throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
+  };
+};
 
+export type GetWeatherForecastSuspenseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWeatherForecast>>
+>;
+export type GetWeatherForecastSuspenseQueryError = ErrorType<ProblemDetails>;
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWeatherForecast>>> = ({ signal }) => getWeatherForecast(id, { signal, ...requestOptions });
+export function useGetWeatherForecastSuspense<
+  TData = Awaited<ReturnType<typeof getWeatherForecast>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: string,
+  options: {
+    query: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWeatherForecastSuspense<
+  TData = Awaited<ReturnType<typeof getWeatherForecast>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWeatherForecastSuspense<
+  TData = Awaited<ReturnType<typeof getWeatherForecast>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWeatherForecastSuspense<
+  TData = Awaited<ReturnType<typeof getWeatherForecast>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient,
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetWeatherForecastSuspenseQueryOptions(id, options);
 
-
-
-
-
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
-}
-
-export type GetWeatherForecastSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getWeatherForecast>>>
-export type GetWeatherForecastSuspenseQueryError = ErrorType<ProblemDetails>
-
-
-export function useGetWeatherForecastSuspense<TData = Awaited<ReturnType<typeof getWeatherForecast>>, TError = ErrorType<ProblemDetails>>(
- id: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWeatherForecastSuspense<TData = Awaited<ReturnType<typeof getWeatherForecast>>, TError = ErrorType<ProblemDetails>>(
- id: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWeatherForecastSuspense<TData = Awaited<ReturnType<typeof getWeatherForecast>>, TError = ErrorType<ProblemDetails>>(
- id: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
-export function useGetWeatherForecastSuspense<TData = Awaited<ReturnType<typeof getWeatherForecast>>, TError = ErrorType<ProblemDetails>>(
- id: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getWeatherForecast>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetWeatherForecastSuspenseQueryOptions(id,options)
-
-  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const updateWeatherForecast = (
+  id: string,
+  updateWeatherForecastRequest: UpdateWeatherForecastRequest,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>({
+    url: `/api/weather-forecasts/${id}`,
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    data: updateWeatherForecastRequest,
+    signal,
+  });
+};
 
+export const getUpdateWeatherForecastMutationKey = () => ["updateWeatherForecast"] as const;
 
+export const getUpdateWeatherForecastMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateWeatherForecast>>,
+    TError,
+    UpdateWeatherForecastMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateWeatherForecast>>,
+  TError,
+  UpdateWeatherForecastMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateWeatherForecastMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateWeatherForecast>>,
+    UpdateWeatherForecastMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
 
-
-export const getUpdateWeatherForecastUrl = (id: string,) => {
-
-
-
-
-  return `/api/weather-forecasts/${id}`
-}
-
-export const updateWeatherForecast = async (id: string,
-    updateWeatherForecastRequest: UpdateWeatherForecastRequest, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
+    return updateWeatherForecast(id, data);
   };
-return customFetch<void>(getUpdateWeatherForecastUrl(id),
-  {
-    ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateWeatherForecastRequest)
-  }
-);}
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type UpdateWeatherForecastMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateWeatherForecast>>
+>;
+export type UpdateWeatherForecastMutationBody = UpdateWeatherForecastRequest;
+export type UpdateWeatherForecastMutationError = ErrorType<ProblemDetails>;
+export type UpdateWeatherForecastMutationVariables = {
+  id: string;
+  data: UpdateWeatherForecastRequest;
+};
 
+export const useUpdateWeatherForecast = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateWeatherForecast>>,
+      TError,
+      UpdateWeatherForecastMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateWeatherForecast>>,
+  TError,
+  UpdateWeatherForecastMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdateWeatherForecastMutationOptions(options), queryClient);
+};
+export const removeWeatherForecast = (id: string, signal?: AbortSignal) => {
+  return customInstance<void>({ url: `/api/weather-forecasts/${id}`, method: "DELETE", signal });
+};
 
+export const getRemoveWeatherForecastMutationKey = () => ["removeWeatherForecast"] as const;
 
-export const getUpdateWeatherForecastMutationKey = () => ['updateWeatherForecast'] as const;
+export const getRemoveWeatherForecastMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeWeatherForecast>>,
+    TError,
+    RemoveWeatherForecastMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeWeatherForecast>>,
+  TError,
+  RemoveWeatherForecastMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRemoveWeatherForecastMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getUpdateWeatherForecastMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWeatherForecast>>, TError,UpdateWeatherForecastMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof updateWeatherForecast>>, TError,UpdateWeatherForecastMutationVariables, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeWeatherForecast>>,
+    RemoveWeatherForecastMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
 
-const mutationKey = getUpdateWeatherForecastMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateWeatherForecast>>, UpdateWeatherForecastMutationVariables> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  updateWeatherForecast(id,data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type UpdateWeatherForecastMutationResult = NonNullable<Awaited<ReturnType<typeof updateWeatherForecast>>>
-    export type UpdateWeatherForecastMutationBody = BodyType<UpdateWeatherForecastRequest>
-    export type UpdateWeatherForecastMutationError = ErrorType<ProblemDetails>
-    export type UpdateWeatherForecastMutationVariables = {id: string;data: BodyType<UpdateWeatherForecastRequest>}
-
-    export const useUpdateWeatherForecast = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWeatherForecast>>, TError,UpdateWeatherForecastMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof updateWeatherForecast>>,
-        TError,
-        UpdateWeatherForecastMutationVariables,
-        TContext
-      > => {
-      return useMutation(getUpdateWeatherForecastMutationOptions(options), queryClient);
-    }
-    export const getRemoveWeatherForecastUrl = (id: string,) => {
-
-
-
-
-  return `/api/weather-forecasts/${id}`
-}
-
-export const removeWeatherForecast = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
-
-  return customFetch<void>(getRemoveWeatherForecastUrl(id),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-);}
-
-
-
-
-
-export const getRemoveWeatherForecastMutationKey = () => ['removeWeatherForecast'] as const;
-
-export const getRemoveWeatherForecastMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeWeatherForecast>>, TError,RemoveWeatherForecastMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof removeWeatherForecast>>, TError,RemoveWeatherForecastMutationVariables, TContext> => {
-
-const mutationKey = getRemoveWeatherForecastMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeWeatherForecast>>, RemoveWeatherForecastMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  removeWeatherForecast(id,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RemoveWeatherForecastMutationResult = NonNullable<Awaited<ReturnType<typeof removeWeatherForecast>>>
-
-    export type RemoveWeatherForecastMutationError = ErrorType<ProblemDetails>
-    export type RemoveWeatherForecastMutationVariables = {id: string}
-
-    export const useRemoveWeatherForecast = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeWeatherForecast>>, TError,RemoveWeatherForecastMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof removeWeatherForecast>>,
-        TError,
-        RemoveWeatherForecastMutationVariables,
-        TContext
-      > => {
-      return useMutation(getRemoveWeatherForecastMutationOptions(options), queryClient);
-    }
-    export const getRemoveWeatherForecastsUrl = () => {
-
-
-
-
-  return `/api/weather-forecasts/bulk-delete`
-}
-
-export const removeWeatherForecasts = async (removeWeatherForecastsRequest: RemoveWeatherForecastsRequest, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
+    return removeWeatherForecast(id);
   };
-return customFetch<void>(getRemoveWeatherForecastsUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(removeWeatherForecastsRequest)
-  }
-);}
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type RemoveWeatherForecastMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeWeatherForecast>>
+>;
 
+export type RemoveWeatherForecastMutationError = ErrorType<ProblemDetails>;
+export type RemoveWeatherForecastMutationVariables = { id: string };
 
+export const useRemoveWeatherForecast = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof removeWeatherForecast>>,
+      TError,
+      RemoveWeatherForecastMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof removeWeatherForecast>>,
+  TError,
+  RemoveWeatherForecastMutationVariables,
+  TContext
+> => {
+  return useMutation(getRemoveWeatherForecastMutationOptions(options), queryClient);
+};
+export const removeWeatherForecasts = (
+  removeWeatherForecastsRequest: RemoveWeatherForecastsRequest,
+  signal?: AbortSignal,
+) => {
+  return customInstance<void>({
+    url: `/api/weather-forecasts/bulk-delete`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: removeWeatherForecastsRequest,
+    signal,
+  });
+};
 
-export const getRemoveWeatherForecastsMutationKey = () => ['removeWeatherForecasts'] as const;
+export const getRemoveWeatherForecastsMutationKey = () => ["removeWeatherForecasts"] as const;
 
-export const getRemoveWeatherForecastsMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeWeatherForecasts>>, TError,RemoveWeatherForecastsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof removeWeatherForecasts>>, TError,RemoveWeatherForecastsMutationVariables, TContext> => {
+export const getRemoveWeatherForecastsMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeWeatherForecasts>>,
+    TError,
+    RemoveWeatherForecastsMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeWeatherForecasts>>,
+  TError,
+  RemoveWeatherForecastsMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRemoveWeatherForecastsMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-const mutationKey = getRemoveWeatherForecastsMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeWeatherForecasts>>,
+    RemoveWeatherForecastsMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return removeWeatherForecasts(data);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type RemoveWeatherForecastsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeWeatherForecasts>>
+>;
+export type RemoveWeatherForecastsMutationBody = RemoveWeatherForecastsRequest;
+export type RemoveWeatherForecastsMutationError = ErrorType<ProblemDetails>;
+export type RemoveWeatherForecastsMutationVariables = { data: RemoveWeatherForecastsRequest };
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeWeatherForecasts>>, RemoveWeatherForecastsMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  removeWeatherForecasts(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RemoveWeatherForecastsMutationResult = NonNullable<Awaited<ReturnType<typeof removeWeatherForecasts>>>
-    export type RemoveWeatherForecastsMutationBody = BodyType<RemoveWeatherForecastsRequest>
-    export type RemoveWeatherForecastsMutationError = ErrorType<ProblemDetails>
-    export type RemoveWeatherForecastsMutationVariables = {data: BodyType<RemoveWeatherForecastsRequest>}
-
-    export const useRemoveWeatherForecasts = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeWeatherForecasts>>, TError,RemoveWeatherForecastsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof removeWeatherForecasts>>,
-        TError,
-        RemoveWeatherForecastsMutationVariables,
-        TContext
-      > => {
-      return useMutation(getRemoveWeatherForecastsMutationOptions(options), queryClient);
-    }
+export const useRemoveWeatherForecasts = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof removeWeatherForecasts>>,
+      TError,
+      RemoveWeatherForecastsMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof removeWeatherForecasts>>,
+  TError,
+  RemoveWeatherForecastsMutationVariables,
+  TContext
+> => {
+  return useMutation(getRemoveWeatherForecastsMutationOptions(options), queryClient);
+};

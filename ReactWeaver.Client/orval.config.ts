@@ -10,15 +10,13 @@ export default defineConfig({
       target: "src/lib/api/endpoints",
       schemas: "src/lib/api/models",
       client: "react-query",
-      httpClient: "fetch",
+      httpClient: "axios",
       clean: true,
+      formatter: "oxfmt",
       override: {
         mutator: {
-          path: "src/lib/custom-fetch.ts",
-          name: "customFetch",
-        },
-        fetch: {
-          includeHttpResponseReturnType: false,
+          path: "./src/lib/api/mutator/custom-instance.ts",
+          name: "customInstance",
         },
         query: {
           useSuspenseQuery: true,

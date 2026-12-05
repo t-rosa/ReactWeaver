@@ -8,9 +8,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "#src/components/ui/alert-dialog.tsx";
-import { getGetUsersQueryKey, getRemoveUserMutationOptions } from "#src/lib/api/endpoints/index.ts";
+import { getGetUsersQueryKey, useRemoveUser } from "#src/lib/api/endpoints/index.ts";
 import { m } from "#src/lib/i18n/paraglide/messages.js";
-import { useMutation } from "@tanstack/react-query";
 
 interface RemoveUserProps {
   id: string;
@@ -19,10 +18,11 @@ interface RemoveUserProps {
 }
 
 export function RemoveUser(props: RemoveUserProps) {
-  const removeUser = useMutation({
-    ...getRemoveUserMutationOptions(),
-    meta: {
-      invalidatesQuery: getGetUsersQueryKey(),
+  const removeUser = useRemoveUser({
+    mutation: {
+      meta: {
+        invalidatesQuery: getGetUsersQueryKey(),
+      },
     },
   });
 

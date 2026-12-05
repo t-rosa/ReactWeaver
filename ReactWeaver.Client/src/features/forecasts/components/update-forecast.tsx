@@ -10,28 +10,27 @@ import {
   DialogTitle,
 } from "#src/components/ui/dialog.tsx";
 import { Field, FieldError, FieldGroup, FieldLabel } from "#src/components/ui/field.tsx";
+import { Input } from "#src/components/ui/input.tsx";
 import { Popover, PopoverContent, PopoverTrigger } from "#src/components/ui/popover.tsx";
 import { Spinner } from "#src/components/ui/spinner.tsx";
 import { Textarea } from "#src/components/ui/textarea.tsx";
+import { toast } from "#src/components/ui/toast.tsx";
+import { getDateLocale } from "#src/features/forecasts/utils/get-date-locale.ts";
 import {
   getGetWeatherForecastsQueryKey,
-  getUpdateWeatherForecastMutationOptions,
+  useUpdateWeatherForecast,
 } from "#src/lib/api/endpoints/index.ts";
 import type {
   UpdateWeatherForecastRequest,
   WeatherForecastResponse,
 } from "#src/lib/api/models/index.ts";
 import { UpdateWeatherForecastBody } from "#src/lib/api/zod.ts";
-import { getDateLocale } from "#src/features/forecasts/utils/get-date-locale.ts";
 import { m } from "#src/lib/i18n/paraglide/messages.js";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarIcon } from "@phosphor-icons/react";
-import { useMutation } from "@tanstack/react-query";
 import { format, formatISO, parseISO } from "date-fns";
 import * as React from "react";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "#src/components/ui/toast.tsx";
-import { Input } from "#src/components/ui/input.tsx";
 
 interface UpdateForecastProps {
   open: boolean;
@@ -49,17 +48,20 @@ export function UpdateForecast(props: UpdateForecastProps) {
     },
   });
 
-  const updateForecast = useMutation({
-    ...getUpdateWeatherForecastMutationOptions(),
-    onError(error) {
-      toast.add({ type: "error", title: m.common_error_occurred() });
-      form.setError("root", { message: error.detail ?? m.common_error_occurred() });
-    },
-    onSuccess() {
-      props.setOpen(false);
-    },
-    meta: {
-      invalidatesQuery: getGetWeatherForecastsQueryKey(),
+  const updateForecast = useUpdateWeatherForecast({
+    mutation: {
+      onError(error) {
+        toast.add({ type: "error", title: m.common_error_occurred() });
+        form.setError("root", {
+          message: error.response?.data.detail ?? m.common_error_occurred(),
+        });
+      },
+      onSuccess() {
+        props.setOpen(false);
+      },
+      meta: {
+        invalidatesQuery: getGetWeatherForecastsQueryKey(),
+      },
     },
   });
 

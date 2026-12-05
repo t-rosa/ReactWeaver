@@ -1,13 +1,12 @@
-import { getGetCurrentUserSuspenseQueryOptions } from "#src/lib/api/endpoints/index.ts";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useGetCurrentUserSuspense } from "#src/lib/api/endpoints/index.ts";
 import type { UserRole } from "../types/user-role";
 
 export function useUser() {
-  const { data: user } = useSuspenseQuery({ ...getGetCurrentUserSuspenseQueryOptions() });
+  const { data } = useGetCurrentUserSuspense();
 
   function hasRole(role: UserRole) {
-    return user.roles.includes(role) ?? false;
+    return data.roles.includes(role) ?? false;
   }
 
-  return { user, hasRole };
+  return { user: data, hasRole };
 }

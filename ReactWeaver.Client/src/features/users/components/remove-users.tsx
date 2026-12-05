@@ -10,23 +10,20 @@ import {
   AlertDialogTrigger,
 } from "#src/components/ui/alert-dialog.tsx";
 import { Button } from "#src/components/ui/button.tsx";
-import {
-  getGetUsersQueryKey,
-  getRemoveUsersMutationOptions,
-} from "#src/lib/api/endpoints/index.ts";
+import { getGetUsersQueryKey, useRemoveUsers } from "#src/lib/api/endpoints/index.ts";
 import { m } from "#src/lib/i18n/paraglide/messages.js";
 import { TrashSimpleIcon } from "@phosphor-icons/react";
-import { useMutation } from "@tanstack/react-query";
 
 interface RemoveUsersProps {
   ids: string[];
 }
 
 export function RemoveUsers(props: RemoveUsersProps) {
-  const removeUsers = useMutation({
-    ...getRemoveUsersMutationOptions(),
-    meta: {
-      invalidatesQuery: getGetUsersQueryKey(),
+  const removeUsers = useRemoveUsers({
+    mutation: {
+      meta: {
+        invalidatesQuery: getGetUsersQueryKey(),
+      },
     },
   });
 
