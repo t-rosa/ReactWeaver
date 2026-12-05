@@ -16,6 +16,7 @@ import { Spinner } from "#src/components/ui/spinner.tsx";
 import { Textarea } from "#src/components/ui/textarea.tsx";
 import { toast } from "#src/components/ui/toast.tsx";
 import { getDateLocale } from "#src/features/forecasts/utils/get-date-locale.ts";
+import { UpdateForecastFormSchema } from "#src/features/forecasts/utils/forecast-form-schema.ts";
 import {
   getGetWeatherForecastsQueryKey,
   useUpdateWeatherForecast,
@@ -24,7 +25,6 @@ import type {
   UpdateWeatherForecastRequest,
   WeatherForecastResponse,
 } from "#src/lib/api/models/index.ts";
-import { UpdateWeatherForecastBody } from "#src/lib/api/zod.ts";
 import { m } from "#src/lib/i18n/paraglide/messages.js";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarIcon } from "@phosphor-icons/react";
@@ -40,9 +40,9 @@ interface UpdateForecastProps {
 
 export function UpdateForecast(props: UpdateForecastProps) {
   const form = useForm<UpdateWeatherForecastRequest>({
-    resolver: zodResolver(UpdateWeatherForecastBody),
+    resolver: zodResolver(UpdateForecastFormSchema),
     defaultValues: {
-      date: new Date(props.forecast.date).toISOString(),
+      date: props.forecast.date,
       temperatureC: props.forecast.temperatureC as number,
       summary: props.forecast.summary ?? "",
     },
@@ -93,7 +93,7 @@ export function UpdateForecast(props: UpdateForecastProps) {
                 <Popover>
                   <PopoverTrigger id={field.name} render={<Button variant="outline" />}>
                     {field.value ? (
-                      format(field.value, "P", { locale: getDateLocale() })
+                      format(parseISO(field.value), "P", { locale: getDateLocale() })
                     ) : (
                       <span>{m.placeholder_pick_date()}</span>
                     )}

@@ -112,6 +112,7 @@
   "forecasts_add_description": "Ajoutez une nouvelle prévision météo à votre liste.",
   "forecasts_edit": "Modifier la prévision",
   "forecasts_edit_description": "Modifiez cette prévision.",
+  "forecasts_temperature_range": "La température prévue doit être comprise entre -100 et 100.",
   "forecasts_column_temperature": "Température C",
   "forecasts_confirm_delete_one": "Cette action est irréversible. Elle supprimera définitivement la prévision sélectionnée.",
   "forecasts_confirm_delete_many": "Cette action est irréversible. Elle supprimera définitivement la ou les prévisions sélectionnées.",

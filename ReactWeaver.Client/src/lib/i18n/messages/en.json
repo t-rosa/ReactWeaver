@@ -112,6 +112,7 @@
   "forecasts_add_description": "Add a new weather forecast to your list.",
   "forecasts_edit": "Edit forecast",
   "forecasts_edit_description": "Make changes to this forecast.",
+  "forecasts_temperature_range": "The forecast temperature must be between -100 and 100.",
   "forecasts_column_temperature": "Temperature C",
   "forecasts_confirm_delete_one": "This action cannot be undone. This will permanently delete the selected forecast.",
   "forecasts_confirm_delete_many": "This action cannot be undone. This will permanently delete the selected forecast(s).",

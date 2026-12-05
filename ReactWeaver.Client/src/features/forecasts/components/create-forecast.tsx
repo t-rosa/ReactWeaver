@@ -17,12 +17,12 @@ import { Spinner } from "#src/components/ui/spinner.tsx";
 import { Textarea } from "#src/components/ui/textarea.tsx";
 import { toast } from "#src/components/ui/toast.tsx";
 import { getDateLocale } from "#src/features/forecasts/utils/get-date-locale.ts";
+import { CreateForecastFormSchema } from "#src/features/forecasts/utils/forecast-form-schema.ts";
 import {
   getGetWeatherForecastsQueryKey,
   useCreateWeatherForecast,
 } from "#src/lib/api/endpoints/index.ts";
 import type { CreateWeatherForecastRequest } from "#src/lib/api/models/index.ts";
-import { CreateWeatherForecastBody } from "#src/lib/api/zod.ts";
 import { m } from "#src/lib/i18n/paraglide/messages.js";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarIcon, PlusIcon } from "@phosphor-icons/react";
@@ -36,9 +36,9 @@ export function CreateForecast() {
   const minDate = React.useMemo(() => new Date("1900-01-01"), []);
 
   const form = useForm<CreateWeatherForecastRequest>({
-    resolver: zodResolver(CreateWeatherForecastBody),
+    resolver: zodResolver(CreateForecastFormSchema),
     defaultValues: {
-      date: maxDate.toISOString(),
+      date: formatISO(maxDate, { representation: "date" }),
       temperatureC: 0,
       summary: "",
     },
@@ -92,7 +92,7 @@ export function CreateForecast() {
                 <Popover>
                   <PopoverTrigger id={field.name} render={<Button variant="outline" />}>
                     {field.value ? (
-                      format(field.value, "P", { locale: getDateLocale() })
+                      format(parseISO(field.value), "P", { locale: getDateLocale() })
                     ) : (
                       <span>{m.placeholder_pick_date()}</span>
                     )}
