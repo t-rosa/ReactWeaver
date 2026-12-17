@@ -148,70 +148,21 @@ npm run test
 npx playwright test
 ```
 
-## Debug
+## VS Code
 
-- VSCode
+1. Open the root folder and install the recommended extensions when prompted (`.vscode/extensions.json`).
+2. Run the task `docker: up` (_Terminal > Run Task_).
+3. Press F5 with **Full stack**: it starts the server, Vite in its own terminal and Chrome on `https://localhost:50000`. Stop any Vite already running first. **Full stack (preview)** does the same against a production build.
 
-```json
-// .vscode/launch.json
-{
-  "configurations": [
-    {
-      "name": "Server",
-      "type": "dotnet",
-      "request": "launch",
-      "projectPath": "${workspaceFolder}/ReactWeaver.Server/ReactWeaver.Server.csproj"
-    },
-    {
-      "name": "Dev Preview",
-      "runtimeArgs": ["run-script", "preview"],
-      "runtimeExecutable": "npm",
-      "skipFiles": ["<node_internals>/**"],
-      "type": "node",
-      "request": "launch",
-      "cwd": "${workspaceFolder}/ReactWeaver.Client"
-    },
-    {
-      "name": "Dev Client",
-      "runtimeArgs": ["run-script", "dev"],
-      "runtimeExecutable": "npm",
-      "skipFiles": ["<node_internals>/**"],
-      "type": "node",
-      "request": "launch",
-      "cwd": "${workspaceFolder}/ReactWeaver.Client"
-    },
-    {
-      "name": "Browser",
-      "request": "launch",
-      "type": "msedge",
-      "url": "https://localhost:7000",
-      "webRoot": "${workspaceFolder}/ReactWeaver.Client"
-    }
-  ],
-  "compounds": [
-    {
-      "name": "Debug Preview",
-      "configurations": ["Server", "Dev Preview", "Browser"],
-      "presentation": {
-        "hidden": false,
-        "group": "",
-        "order": 1
-      },
-      "stopAll": true
-    },
-    {
-      "name": "Debug Dev",
-      "configurations": ["Server", "Dev Client", "Browser"],
-      "presentation": {
-        "hidden": false,
-        "group": "",
-        "order": 1
-      },
-      "stopAll": true
-    }
-  ]
-}
-```
+No Chrome? Point the browser configs at any Chromium browser (Edge, Brave, Chromium…) once in your user settings: `"debug.javascript.defaultRuntimeExecutable": { "pwa-chrome": "<path to the browser executable>" }`. For other browsers (Firefox, Safari), use **Full stack (no browser)**: it opens your default browser when Vite is ready, without client-side breakpoints.
+
+Tasks: `build`, `build: client`, `docker: up`, `openapi`, `ef: add migration`, `test: server`, `test: client`.
+
+In VS Code the server runs without SpaProxy, so the server and Vite restart independently. Visual Studio and `dotnet run` still use SpaProxy (`Properties/launchSettings.json`).
+
+If the browser warns about the certificate, run `dotnet dev-certs https --trust`.
+
+To use the project's TypeScript 7 in the editor, add to your user settings `"js/ts.tsdk.path"`: `ReactWeaver.Client/node_modules/@tsrs/win32-x64` on Windows, `ReactWeaver.Client/node_modules/tsrs/tsdk` on macOS/Linux.
 
 ## Deployment
 

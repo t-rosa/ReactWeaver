@@ -1,0 +1,63 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/ReactWeaver.Server"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "build: client",
+      "type": "shell",
+      "command": "npm run build",
+      "options": { "cwd": "${workspaceFolder}/ReactWeaver.Client" },
+      "problemMatcher": []
+    },
+    {
+      "label": "docker: up",
+      "type": "shell",
+      "command": "docker compose up -d",
+      "problemMatcher": []
+    },
+    {
+      "label": "openapi",
+      "type": "shell",
+      "command": "npm run openapi",
+      "options": { "cwd": "${workspaceFolder}/ReactWeaver.Client" },
+      "problemMatcher": []
+    },
+    {
+      "label": "ef: add migration",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["ef", "migrations", "add", "${input:migrationName}", "--project", "${workspaceFolder}/ReactWeaver.Server"],
+      "problemMatcher": []
+    },
+    {
+      "label": "test: server",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["test", "${workspaceFolder}/ReactWeaver.Tests"],
+      "group": "test",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "test: client",
+      "type": "shell",
+      "command": "npx vitest run",
+      "options": { "cwd": "${workspaceFolder}/ReactWeaver.Client" },
+      "group": "test",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "migrationName",
+      "type": "promptString",
+      "description": "Migration name"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "[javascript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+  "[javascriptreact]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+  "[typescript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+  "[typescriptreact]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+  "[json]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+  "[jsonc]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+  "search.exclude": {
+    "**/src/lib/i18n/paraglide/**": true,
+    "**/routeTree.gen.ts": true,
+    "**/src/lib/api/{endpoints,models,zod}/**": true
+  },
+  "files.readonlyInclude": {
+    "**/src/lib/i18n/paraglide/**": true,
+    "**/routeTree.gen.ts": true,
+    "**/src/lib/api/{endpoints,models,zod}/**": true
+  }
+}

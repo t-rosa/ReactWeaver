@@ -39,7 +39,11 @@ bld/
 #wwwroot/
 
 # Visual Studio Code
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
 
 # Visual Studio 2017 auto generated files
 Generated\ Files/

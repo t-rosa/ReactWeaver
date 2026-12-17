@@ -1,56 +1,75 @@
 {
+  "version": "0.2.0",
   "configurations": [
     {
       "name": "Server",
-      "type": "dotnet",
+      "type": "coreclr",
       "request": "launch",
-      "projectPath": "${workspaceFolder}/ReactWeaver.Server/ReactWeaver.Server.csproj"
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/ReactWeaver.Server/bin/Debug/net11.0/ReactWeaver.Server.dll",
+      "cwd": "${workspaceFolder}/ReactWeaver.Server",
+      "launchSettingsProfile": null,
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "https://localhost:7000;http://localhost:5000"
+      }
     },
     {
-      "name": "Dev Client",
-      "runtimeArgs": ["run-script", "dev"],
-      "runtimeExecutable": "npm",
-      "skipFiles": ["<node_internals>/**"],
-      "type": "node",
+      "name": "Client",
+      "type": "node-terminal",
       "request": "launch",
+      "command": "npm run dev",
       "cwd": "${workspaceFolder}/ReactWeaver.Client"
     },
     {
-      "name": "Preview Client",
-      "runtimeArgs": ["run-script", "preview"],
-      "runtimeExecutable": "npm",
-      "skipFiles": ["<node_internals>/**"],
-      "type": "node",
+      "name": "Client (open browser)",
+      "type": "node-terminal",
       "request": "launch",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder}/ReactWeaver.Client",
+      "serverReadyAction": {
+        "pattern": "Local:",
+        "uriFormat": "https://localhost:50000",
+        "action": "openExternally"
+      }
+    },
+    {
+      "name": "Preview Client",
+      "type": "node-terminal",
+      "request": "launch",
+      "preLaunchTask": "build: client",
+      "command": "npm run preview",
       "cwd": "${workspaceFolder}/ReactWeaver.Client"
     },
     {
       "name": "Browser",
+      "type": "chrome",
       "request": "launch",
-      "type": "msedge",
-      "url": "https://localhost:7000",
+      "url": "https://localhost:50000",
+      "webRoot": "${workspaceFolder}/ReactWeaver.Client"
+    },
+    {
+      "name": "Browser (preview)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "https://localhost:4173",
       "webRoot": "${workspaceFolder}/ReactWeaver.Client"
     }
   ],
   "compounds": [
     {
-      "name": "Debug Dev",
-      "configurations": ["Server", "Dev Client", "Browser"],
-      "presentation": {
-        "hidden": false,
-        "group": "",
-        "order": 1
-      },
+      "name": "Full stack",
+      "configurations": ["Server", "Client", "Browser"],
       "stopAll": true
     },
     {
-      "name": "Debug Preview",
-      "configurations": ["Server", "Preview Client", "Browser"],
-      "presentation": {
-        "hidden": false,
-        "group": "",
-        "order": 1
-      },
+      "name": "Full stack (no browser)",
+      "configurations": ["Server", "Client (open browser)"],
+      "stopAll": true
+    },
+    {
+      "name": "Full stack (preview)",
+      "configurations": ["Server", "Preview Client", "Browser (preview)"],
       "stopAll": true
     }
   ]
