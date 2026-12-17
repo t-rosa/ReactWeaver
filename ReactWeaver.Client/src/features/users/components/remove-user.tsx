@@ -13,6 +13,7 @@ import { m } from "#src/lib/i18n/paraglide/messages.js";
 
 interface RemoveUserProps {
   id: string;
+  email: string;
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
@@ -23,18 +24,14 @@ export function RemoveUser(props: RemoveUserProps) {
       meta: {
         invalidatesQuery: getGetUsersQueryKey(),
       },
+      onSuccess() {
+        props.setOpen(false);
+      },
     },
   });
 
   function handleRemoveClick() {
-    removeUser.mutate(
-      { id: props.id },
-      {
-        onSuccess() {
-          props.setOpen(false);
-        },
-      },
-    );
+    removeUser.mutate({ id: props.id });
   }
 
   return (
@@ -42,7 +39,9 @@ export function RemoveUser(props: RemoveUserProps) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{m.common_confirm_title()}</AlertDialogTitle>
-          <AlertDialogDescription>{m.confirm_delete_account()}</AlertDialogDescription>
+          <AlertDialogDescription>
+            {m.users_confirm_delete_one({ email: props.email })}
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{m.common_cancel()}</AlertDialogCancel>

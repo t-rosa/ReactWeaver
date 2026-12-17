@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "compilerVersion": "3.5.0",
+  "inputsDigest": "3c5148eb24c4f2dee5636870f980121ab5aed016ea02865f30efffeb7e25c895",
+  "readFiles": [
+    "C:/Users/toma/source/repos/ReactWeaver/ReactWeaver.Client/src/lib/i18n/messages/en.json",
+    "C:/Users/toma/source/repos/ReactWeaver/ReactWeaver.Client/src/lib/i18n/messages/fr.json",
+    "C:/Users/toma/source/repos/ReactWeaver/ReactWeaver.Client/src/lib/i18n/project.inlang/descriptions.json",
+    "C:/Users/toma/source/repos/ReactWeaver/ReactWeaver.Client/src/lib/i18n/project.inlang/settings.json"
+  ],
+  "outputHashes": {
+    "runtime.js": "8f94a9cd273a931b500280a0d129cfa61ee29152febf87aa3c3bec6b76200835",
+    "server.js": "fd80f1af18e75313e1531470b915527b32e677939911dc441ce78367071478c2",
+    "registry.js": "c42da324ee1fed1c6b733cab3c3fb2f3e975808ba0b276a829276ebc541c791a",
+    "messages.js": "fd11165aa6d3ca2da763af6847457ce3e27aa465d9b76c31c0eb6008b2331381",
+    "messages/_index.js": "cc40e6d0312368fce1ef7df357c4379f12dd03b71a75d79375c177d41c5ecb1f",
+    "messages/en.js": "952205d1fb040063263cde0c25cfc1a7b30ad881f75af41406c921cdd6d31b3f",
+    "messages/fr.js": "2bb2221bc49f9a15c8f5019c0fada7437d8134276e6223aafce482f48fe42cf3",
+    ".gitignore": "fdf0867f26e6f7074259cf982a6291c50dcda113129463832ed4ba4c04969f79",
+    ".prettierignore": "46d2dac94eef8a0a6336c025b0811bb944a800224dc065f5046ba9b1bb4a65a8",
+    "README.md": "e0af3f83de330a828c2d5ea9e7089c1551ca83a69e940f5951f1a006b03e42c7",
+    "runtime.d.ts": "17e8b996c0d13bc62ade7fe963823ccb207d99a93d970aeeff7e738570bb911d",
+    "server.d.ts": "9bf7ee707771e66ebffb0250c653d62568f79658b1b7bb9000a233085e847f6e",
+    "registry.d.ts": "965e00248c33de2e1515a0d1ef815673bb761a344450ca566b7450aeb509ebc4",
+    "messages.d.ts": "87bb840a72219c196d74dacd8d5c21d0825591a8cd363e10438cf0872616bc53",
+    "messages/_index.d.ts": "d73e8b71977034f238fb2e3dee4fa005a5fe0bc8dfb857d0ccf7fc81537b01c6",
+    "messages/en.d.ts": "ead80a3760f327a9633f1c5ba921695ed23ae778e36d423fc0395a1d982629f4",
+    "messages/fr.d.ts": "175a5f4df425cf531c8d9b2f07bdd7a672348d2d817187b5163fe11e712996fa"
+  },
+  "missingTranslations": { "count": 0, "locales": [] }
+}

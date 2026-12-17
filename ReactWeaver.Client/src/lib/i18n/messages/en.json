@@ -101,9 +101,8 @@
 
   "users_title": "Users",
   "users_email_confirmed": "Email confirmed",
-  "users_empty_title": "No users yet",
-  "users_empty_description": "There is no user registered.",
-  "confirm_delete_account": "This action cannot be undone. This will permanently delete your account and remove your data from our servers.",
+  "users_confirm_delete_one": "This action cannot be undone. This will permanently delete the account {email} and remove its data from our servers.",
+  "users_confirm_delete_many": "This action cannot be undone. This will permanently delete {count} account(s) and remove their data from our servers.",
 
   "forecasts_title": "Forecasts",
   "forecasts_empty_title": "No forecasts yet",

@@ -6,40 +6,33 @@ import { ArrowsDownUpIcon } from "@phosphor-icons/react";
 import { createColumnHelper } from "@tanstack/react-table";
 import type { userTableFeatures } from "./user-table.features";
 import { UserActions } from "./user-actions";
-import { useUser } from "#src/features/auth/hooks/use-user.ts";
 
 const columnHelper = createColumnHelper<typeof userTableFeatures, UserResponse>();
 
 export const USER_COLUMNS = columnHelper.columns([
   columnHelper.accessor("id", {
     id: "select",
-    header: (context) => (
-      <Checkbox
-        checked={
-          context.table.getIsAllPageRowsSelected() || context.table.getIsSomePageRowsSelected()
-        }
-        onCheckedChange={(value) => context.table.toggleAllPageRowsSelected(!!value)}
-        aria-label={m.common_select_all()}
-      />
-    ),
-    cell: function Cell(context) {
-      const { user } = useUser();
-      const id = context.getValue();
+    header: (context) => {
+      const all = context.table.getIsAllPageRowsSelected();
+      const some = context.table.getIsSomePageRowsSelected();
 
       return (
         <Checkbox
-          checked={context.row.getIsSelected() && id !== user.id}
-          onCheckedChange={(value) => {
-            if (id !== user.id) {
-              context.row.toggleSelected(!!value);
-            }
-          }}
-          aria-label={m.common_select_row()}
+          checked={all}
+          indeterminate={some && !all}
+          onCheckedChange={() => context.table.toggleAllPageRowsSelected(!some)}
+          aria-label={m.common_select_all()}
         />
       );
     },
-    enableSorting: false,
-    enableHiding: false,
+    cell: (context) => (
+      <Checkbox
+        checked={context.row.getIsSelected()}
+        disabled={!context.row.getCanSelect()}
+        onCheckedChange={(value) => context.row.toggleSelected(!!value)}
+        aria-label={m.common_select_row()}
+      />
+    ),
   }),
   columnHelper.accessor("email", {
     header: (context) => {
@@ -54,7 +47,8 @@ export const USER_COLUMNS = columnHelper.columns([
       );
     },
   }),
-  columnHelper.accessor("roles", {
+  columnHelper.accessor((user) => user.roles.join(", "), {
+    id: "roles",
     header: (context) => {
       return (
         <Button
@@ -81,7 +75,6 @@ export const USER_COLUMNS = columnHelper.columns([
     },
   }),
   columnHelper.accessor("id", {
-    id: "actions",
     header: () => null,
     cell: UserActions,
   }),

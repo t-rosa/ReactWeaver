@@ -1,11 +1,4 @@
 import { Button } from "#src/components/ui/button.tsx";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "#src/components/ui/empty.tsx";
 import { Input } from "#src/components/ui/input.tsx";
 import { Item, ItemActions, ItemContent, ItemGroup } from "#src/components/ui/item.tsx";
 import {
@@ -18,7 +11,6 @@ import {
 } from "#src/components/ui/table.tsx";
 import type { UserResponse } from "#src/lib/api/models/index.ts";
 import { m } from "#src/lib/i18n/paraglide/messages.js";
-import { FolderIcon } from "@phosphor-icons/react";
 import { type ColumnDef, useTable } from "@tanstack/react-table";
 import { RemoveUsers } from "./remove-users";
 import { userTableFeatures } from "./user-table.features";
@@ -37,26 +29,11 @@ export function UserTable(props: UserTableProps) {
     columns: props.columns,
     data: props.data,
     getRowId: (original) => original.id,
+    enableRowSelection: (row) => row.original.id !== user.id,
   });
 
-  const selectedIds = table
-    .getFilteredSelectedRowModel()
-    .rows.filter((row) => row.original.id !== user.id)
-    .map((row) => row.original.id);
-
-  if (props.data.length === 0) {
-    return (
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <FolderIcon />
-          </EmptyMedia>
-          <EmptyTitle>{m.users_empty_title()}</EmptyTitle>
-          <EmptyDescription>{m.users_empty_description()}</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
-    );
-  }
+  const selectedIds = table.getSelectedRowModel().rows.map((row) => row.original.id);
+  const emailColumn = table.getColumn("email")!;
 
   return (
     <ItemGroup>
@@ -64,8 +41,8 @@ export function UserTable(props: UserTableProps) {
         <ItemContent>
           <Input
             placeholder={m.placeholder_filter_email()}
-            value={(table.getColumn("email")?.getFilterValue() as string) ?? ""}
-            onChange={(event) => table.getColumn("email")?.setFilterValue(event.target.value)}
+            value={(emailColumn.getFilterValue() as string) ?? ""}
+            onChange={(event) => emailColumn.setFilterValue(event.target.value)}
             className="max-w-sm"
           />
         </ItemContent>
@@ -94,7 +71,7 @@ export function UserTable(props: UserTableProps) {
                 <TableRow
                   key={row.original.id}
                   data-state={row.getIsSelected() && "selected"}
-                  aria-disabled={user.id === row.original.id}
+                  aria-disabled={!row.getCanSelect()}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>

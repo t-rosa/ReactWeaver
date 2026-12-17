@@ -4,192 +4,184 @@
  * ReactWeaver.Server | v1
  * OpenAPI spec version: 1.0.0
  */
-import * as zod from 'zod';
+import * as zod from "zod";
 
-export const getWeatherForecastsResponseTemperatureCRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
+export const getWeatherForecastsResponseTemperatureCRegExpTwo = new RegExp("^-?(?:0|[1-9]\\d*)$");
 
 export const GetWeatherForecastsResponseItem = zod.object({
-  "id": zod.uuid(),
-  "date": zod.iso.date(),
-  "temperatureC": zod.union([zod.int(),zod.stringFormat('int32', getWeatherForecastsResponseTemperatureCRegExpTwo)]),
-  "summary": zod.string().nullable()
-})
-export const GetWeatherForecastsResponse = zod.array(GetWeatherForecastsResponseItem)
+  id: zod.uuid(),
+  date: zod.iso.date(),
+  temperatureC: zod.union([
+    zod.int(),
+    zod.stringFormat("int32", getWeatherForecastsResponseTemperatureCRegExpTwo),
+  ]),
+  summary: zod.string().nullable(),
+});
+export const GetWeatherForecastsResponse = zod.array(GetWeatherForecastsResponseItem);
 
-
-export const createWeatherForecastBodyTemperatureCRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
+export const createWeatherForecastBodyTemperatureCRegExpTwo = new RegExp("^-?(?:0|[1-9]\\d*)$");
 
 export const CreateWeatherForecastBody = zod.object({
-  "date": zod.iso.date(),
-  "temperatureC": zod.union([zod.int(),zod.stringFormat('int32', createWeatherForecastBodyTemperatureCRegExpTwo)]),
-  "summary": zod.string().nullish()
-})
+  date: zod.iso.date(),
+  temperatureC: zod.union([
+    zod.int(),
+    zod.stringFormat("int32", createWeatherForecastBodyTemperatureCRegExpTwo),
+  ]),
+  summary: zod.string().nullish(),
+});
 
-export const createWeatherForecastResponseTemperatureCRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
+export const createWeatherForecastResponseTemperatureCRegExpTwo = new RegExp("^-?(?:0|[1-9]\\d*)$");
 
 export const CreateWeatherForecastResponse = zod.object({
-  "id": zod.uuid(),
-  "date": zod.iso.date(),
-  "temperatureC": zod.union([zod.int(),zod.stringFormat('int32', createWeatherForecastResponseTemperatureCRegExpTwo)]),
-  "summary": zod.string().nullable()
-})
-
+  id: zod.uuid(),
+  date: zod.iso.date(),
+  temperatureC: zod.union([
+    zod.int(),
+    zod.stringFormat("int32", createWeatherForecastResponseTemperatureCRegExpTwo),
+  ]),
+  summary: zod.string().nullable(),
+});
 
 export const GetWeatherForecastParams = zod.object({
-  "id": zod.uuid()
-})
+  id: zod.uuid(),
+});
 
-export const getWeatherForecastResponseTemperatureCRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
+export const getWeatherForecastResponseTemperatureCRegExpTwo = new RegExp("^-?(?:0|[1-9]\\d*)$");
 
 export const GetWeatherForecastResponse = zod.object({
-  "id": zod.uuid(),
-  "date": zod.iso.date(),
-  "temperatureC": zod.union([zod.int(),zod.stringFormat('int32', getWeatherForecastResponseTemperatureCRegExpTwo)]),
-  "summary": zod.string().nullable()
-})
-
+  id: zod.uuid(),
+  date: zod.iso.date(),
+  temperatureC: zod.union([
+    zod.int(),
+    zod.stringFormat("int32", getWeatherForecastResponseTemperatureCRegExpTwo),
+  ]),
+  summary: zod.string().nullable(),
+});
 
 export const UpdateWeatherForecastParams = zod.object({
-  "id": zod.uuid()
-})
+  id: zod.uuid(),
+});
 
-export const updateWeatherForecastBodyTemperatureCRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
+export const updateWeatherForecastBodyTemperatureCRegExpTwo = new RegExp("^-?(?:0|[1-9]\\d*)$");
 
 export const UpdateWeatherForecastBody = zod.object({
-  "date": zod.iso.date(),
-  "temperatureC": zod.union([zod.int(),zod.stringFormat('int32', updateWeatherForecastBodyTemperatureCRegExpTwo)]),
-  "summary": zod.string().nullish()
-})
+  date: zod.iso.date(),
+  temperatureC: zod.union([
+    zod.int(),
+    zod.stringFormat("int32", updateWeatherForecastBodyTemperatureCRegExpTwo),
+  ]),
+  summary: zod.string().nullish(),
+});
 
-export const UpdateWeatherForecastResponse = zod.void()
-
+export const UpdateWeatherForecastResponse = zod.void();
 
 export const RemoveWeatherForecastParams = zod.object({
-  "id": zod.uuid()
-})
+  id: zod.uuid(),
+});
 
-export const RemoveWeatherForecastResponse = zod.void()
-
+export const RemoveWeatherForecastResponse = zod.void();
 
 export const RemoveWeatherForecastsBody = zod.object({
-  "ids": zod.array(zod.uuid())
-})
+  ids: zod.array(zod.uuid()),
+});
 
-export const RemoveWeatherForecastsResponse = zod.void()
-
+export const RemoveWeatherForecastsResponse = zod.void();
 
 export const GetCurrentUserResponse = zod.object({
-  "id": zod.string(),
-  "email": zod.string(),
-  "roles": zod.array(zod.string()),
-  "isEmailConfirmed": zod.boolean(),
-  "avatar": zod.string().nullish()
-})
-
+  id: zod.string(),
+  email: zod.string(),
+  roles: zod.array(zod.string()),
+  isEmailConfirmed: zod.boolean(),
+  avatar: zod.string().nullish(),
+});
 
 export const GetUsersResponseItem = zod.object({
-  "id": zod.string(),
-  "email": zod.string(),
-  "roles": zod.array(zod.string()),
-  "isEmailConfirmed": zod.boolean(),
-  "avatar": zod.string().nullish()
-})
-export const GetUsersResponse = zod.array(GetUsersResponseItem)
-
+  id: zod.string(),
+  email: zod.string(),
+  roles: zod.array(zod.string()),
+  isEmailConfirmed: zod.boolean(),
+  avatar: zod.string().nullish(),
+});
+export const GetUsersResponse = zod.array(GetUsersResponseItem);
 
 export const RemoveUserParams = zod.object({
-  "id": zod.string()
-})
+  id: zod.string(),
+});
 
-export const RemoveUserResponse = zod.void()
+export const RemoveUserResponse = zod.void();
 
+export const RemoveUsersBodyItem = zod.string();
+export const RemoveUsersBody = zod.array(RemoveUsersBodyItem);
 
-export const RemoveUsersBodyItem = zod.string()
-export const RemoveUsersBody = zod.array(RemoveUsersBodyItem)
-
-export const RemoveUsersResponse = zod.void()
-
+export const RemoveUsersResponse = zod.void();
 
 export const UploadAvatarBody = zod.object({
-  "file": zod.instanceof(Blob).optional()
-})
+  file: zod.instanceof(Blob).optional(),
+});
 
-export const UploadAvatarResponse = zod.unknown()
-
+export const UploadAvatarResponse = zod.unknown();
 
 export const RegisterBody = zod.object({
-  "email": zod.string(),
-  "password": zod.string()
-})
+  email: zod.string(),
+  password: zod.string(),
+});
 
-export const RegisterResponse = zod.unknown()
-
+export const RegisterResponse = zod.unknown();
 
 export const LoginQueryParams = zod.object({
-  "useCookies": zod.boolean().optional(),
-  "useSessionCookies": zod.boolean().optional()
-})
+  useCookies: zod.boolean().optional(),
+  useSessionCookies: zod.boolean().optional(),
+});
 
 export const LoginBody = zod.object({
-  "email": zod.string(),
-  "password": zod.string(),
-  "twoFactorCode": zod.string().nullish(),
-  "twoFactorRecoveryCode": zod.string().nullish()
-})
+  email: zod.string(),
+  password: zod.string(),
+  twoFactorCode: zod.string().nullish(),
+  twoFactorRecoveryCode: zod.string().nullish(),
+});
 
-export const LoginResponse = zod.void()
+export const LoginResponse = zod.void();
 
-
-export const LogoutResponse = zod.unknown()
-
+export const LogoutResponse = zod.unknown();
 
 export const ConfirmEmailQueryParams = zod.object({
-  "userId": zod.string().optional(),
-  "code": zod.string().optional(),
-  "changedEmail": zod.string().optional()
-})
+  userId: zod.string().optional(),
+  code: zod.string().optional(),
+  changedEmail: zod.string().optional(),
+});
 
-export const ConfirmEmailResponse = zod.void()
-
+export const ConfirmEmailResponse = zod.void();
 
 export const ResendConfirmationEmailBody = zod.object({
-  "email": zod.string()
-})
+  email: zod.string(),
+});
 
-export const ResendConfirmationEmailResponse = zod.unknown()
-
+export const ResendConfirmationEmailResponse = zod.unknown();
 
 export const ForgotPasswordBody = zod.object({
-  "email": zod.string()
-})
+  email: zod.string(),
+});
 
-export const ForgotPasswordResponse = zod.unknown()
-
+export const ForgotPasswordResponse = zod.unknown();
 
 export const ResetPasswordBody = zod.object({
-  "email": zod.string(),
-  "resetCode": zod.string(),
-  "newPassword": zod.string()
-})
+  email: zod.string(),
+  resetCode: zod.string(),
+  newPassword: zod.string(),
+});
 
-export const ResetPasswordResponse = zod.unknown()
-
+export const ResetPasswordResponse = zod.unknown();
 
 export const UpdateInfoBody = zod.object({
-  "newEmail": zod.string(),
-  "newPassword": zod.string(),
-  "oldPassword": zod.string()
-})
+  newEmail: zod.string(),
+  newPassword: zod.string(),
+  oldPassword: zod.string(),
+});
 
 export const UpdateInfoResponse = zod.object({
-  "id": zod.string(),
-  "email": zod.string(),
-  "roles": zod.array(zod.string()),
-  "isEmailConfirmed": zod.boolean(),
-  "avatar": zod.string().nullish()
-})
+  id: zod.string(),
+  email: zod.string(),
+  roles: zod.array(zod.string()),
+  isEmailConfirmed: zod.boolean(),
+  avatar: zod.string().nullish(),
+});

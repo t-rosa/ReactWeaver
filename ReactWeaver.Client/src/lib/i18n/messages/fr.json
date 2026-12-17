@@ -101,9 +101,8 @@
 
   "users_title": "Utilisateurs",
   "users_email_confirmed": "E-mail confirmé",
-  "users_empty_title": "Aucun utilisateur",
-  "users_empty_description": "Aucun utilisateur n'est enregistré.",
-  "confirm_delete_account": "Cette action est irréversible. Elle supprimera définitivement le compte et effacera les données de nos serveurs.",
+  "users_confirm_delete_one": "Cette action est irréversible. Elle supprimera définitivement le compte {email} et effacera ses données de nos serveurs.",
+  "users_confirm_delete_many": "Cette action est irréversible. Elle supprimera définitivement {count} compte(s) et effacera leurs données de nos serveurs.",
 
   "forecasts_title": "Prévisions",
   "forecasts_empty_title": "Aucune prévision",

@@ -1,13 +1,26 @@
 {
   "oxc.enable": true,
+  "js/ts.experimental.useTsgo": true,
   "oxc.typeAware": true,
+  "oxc.fmt.configPath": "ReactWeaver.Client/.oxfmtrc.json",
+  "oxc.configPath": "ReactWeaver.Client/.oxlintrc.json",
+  "js/ts.tsdk.path": "ReactWeaver.Client/node_modules/@tsrs/win32-x64",
+  "oxc.path.tsgolint": "ReactWeaver.Client/node_modules/@tsrs/win32-x64/tsrs.exe",
+  "[javascript]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
   "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
     "source.fixAll.oxc": "always"
-  },
-  "oxc.enable.oxlint": false,
-  "oxc.fmt.configPath": "ReactWeaver.Client/.oxfmtrc.json",
-  "oxc.configPath": "ReactWeaver.Client/.oxlintrc.json",
-  "oxc.path.tsgolint": "ReactWeaver.Client/node_modules/@oxlint-tsgolint/win32-x64/tsgolint.exe"
+  }
 }

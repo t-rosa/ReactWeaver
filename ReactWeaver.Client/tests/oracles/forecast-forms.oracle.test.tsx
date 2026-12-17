@@ -133,7 +133,13 @@ function unmapHalf(value: unknown): number {
 /** What a user can type into the temperature field. */
 const typedTemperature = fc.oneof(
   fc.integer({ min: -150, max: 150 }).map(String, unmapWhole),
-  fc.constantFrom("-2147483649", "-2147483648", "2147483647", "2147483648", "100000000000000000000"),
+  fc.constantFrom(
+    "-2147483649",
+    "-2147483648",
+    "2147483647",
+    "2147483648",
+    "100000000000000000000",
+  ),
   fc.integer({ min: -150, max: 150 }).map((n) => `${n}.5`, unmapHalf),
   fc.constant(""),
 );
@@ -195,7 +201,12 @@ function resolve(history: History): Plan {
     forecastDate: utcDay(FORECAST_DAY_ZERO + history.forecast.day * DAY_MS),
     // The calendar disables days before `new Date("1900-01-01")`, a UTC instant, so east of UTC
     // 1900-01-01 itself is disabled; whether it should be is the undecided date range.
-    picked: pickedBack === null ? null : pickedBack < FIRST_PICKABLE_DAY ? FIRST_PICKABLE_DAY : pickedBack,
+    picked:
+      pickedBack === null
+        ? null
+        : pickedBack < FIRST_PICKABLE_DAY
+          ? FIRST_PICKABLE_DAY
+          : pickedBack,
   };
 }
 
@@ -320,12 +331,20 @@ async function driver(plan: Plan, observe: (checkpoint: string, value: unknown) 
       url: String(config.url),
       body: JSON.parse(String(config.data)),
     });
-    return { data: {}, status: plan.form === "create" ? 201 : 204, statusText: "", headers: {}, config };
+    return {
+      data: {},
+      status: plan.form === "create" ? 201 : 204,
+      statusText: "",
+      headers: {},
+      config,
+    };
   };
   try {
     // Imported here, so a module that throws while it loads is recorded as the form throwing.
-    const { CreateForecast } = await import("#src/features/forecasts/components/create-forecast.tsx");
-    const { UpdateForecast } = await import("#src/features/forecasts/components/update-forecast.tsx");
+    const { CreateForecast } =
+      await import("#src/features/forecasts/components/create-forecast.tsx");
+    const { UpdateForecast } =
+      await import("#src/features/forecasts/components/update-forecast.tsx");
     const client = new QueryClient();
     render(
       <QueryClientProvider client={client}>
@@ -374,7 +393,10 @@ async function driver(plan: Plan, observe: (checkpoint: string, value: unknown) 
     }
     await turn();
     if (reported.length > 0) throw new Error(reported.join("; "));
-    observe("requests", requests.map((r) => ({ ...r, body: { ...r.body } })));
+    observe(
+      "requests",
+      requests.map((r) => ({ ...r, body: { ...r.body } })),
+    );
   } catch (error) {
     observe("error", error instanceof Error ? error.message : String(error));
   } finally {
@@ -407,7 +429,9 @@ function sentRequests(trace: readonly Observation[]): SentRequest[] {
 /** The driver's error is production's crash or a step the form never offered: no law holds through it. */
 function threw(trace: readonly Observation[], law: string): Verdict | undefined {
   const error = observed(trace, "error");
-  return error === undefined ? undefined : violation("error", `the form threw: ${String(error)}`, law);
+  return error === undefined
+    ? undefined
+    : violation("error", `the form threw: ${String(error)}`, law);
 }
 
 /** The API contract types `temperatureC` as `number | string` matching `^-?(?:0|[1-9]\d*)$`: both spell the same whole number. */
@@ -415,7 +439,10 @@ function asWhole(value: unknown): unknown {
   return typeof value === "string" && WHOLE.test(value) ? Number(value) : value;
 }
 
-const checks: Record<string, (plan: Plan, trace: readonly Observation[], expected: Expected) => Verdict> = {
+const checks: Record<
+  string,
+  (plan: Plan, trace: readonly Observation[], expected: Expected) => Verdict
+> = {
   [L1]: (_plan, trace, expected) => {
     const sent = sentRequests(trace);
     return (
@@ -443,7 +470,10 @@ const checks: Record<string, (plan: Plan, trace: readonly Observation[], expecte
   [L3]: (_plan, trace, expected) => {
     const sent = sentRequests(trace);
     if (!expected.serverAccepts || sent.length === 0) return threw(trace, L3) ?? pass;
-    const normalized = sent.map((r) => ({ ...r, body: { ...r.body, temperatureC: asWhole(r.body.temperatureC) } }));
+    const normalized = sent.map((r) => ({
+      ...r,
+      body: { ...r.body, temperatureC: asWhole(r.body.temperatureC) },
+    }));
     return threw(trace, L3) ?? differs("requests", L3, normalized, [expected.request]) ?? pass;
   },
   [L4]: (_plan, trace, expected) =>
@@ -462,7 +492,10 @@ function reached(plan: Plan): string[] {
   const temperatureText = plan.temperature ?? "";
   const n = WHOLE.test(temperatureText) ? Number(temperatureText) : null;
   if (plan.picked === null) states.push("starting day submitted");
-  if (plan.picked !== null && plan.picked === (plan.form === "create" ? plan.today : plan.forecastDate))
+  if (
+    plan.picked !== null &&
+    plan.picked === (plan.form === "create" ? plan.today : plan.forecastDate)
+  )
     states.push("selected day re-picked");
   if (plan.picked !== null && (WEST_OF_UTC as readonly string[]).includes(plan.timeZone))
     states.push("day picked west of UTC");
@@ -495,7 +528,13 @@ const constructed = [
   {
     name: "update, submitted untouched",
     enters: ["starting day submitted"],
-    build: (g: History): History => ({ ...g, form: "update", pick: null, temperature: null, summary: null }),
+    build: (g: History): History => ({
+      ...g,
+      form: "update",
+      pick: null,
+      temperature: null,
+      summary: null,
+    }),
   },
   {
     name: "day picked in New York",
@@ -533,7 +572,10 @@ const constructed = [
       return {
         ...g,
         form: "update",
-        forecast: { ...g.forecast, day: Math.round((Date.UTC(y, m - 1, d) - FORECAST_DAY_ZERO) / DAY_MS) },
+        forecast: {
+          ...g.forecast,
+          day: Math.round((Date.UTC(y, m - 1, d) - FORECAST_DAY_ZERO) / DAY_MS),
+        },
         pick: 10,
         temperature: "25",
       };
@@ -571,7 +613,7 @@ const constructed = [
 // ---------------------------------------------------------------------------
 
 const AUTHORITY_SERVER =
-  "ReactWeaver.Server/Modules/WeatherForecasts/DTOs/CreateWeatherForecastRequest.cs and UpdateWeatherForecastRequest.cs: `DateOnly Date`, `int TemperatureC`, `.InclusiveBetween(-100, 100)` \"The forecast temperature must be between -100 and 100.\"";
+  'ReactWeaver.Server/Modules/WeatherForecasts/DTOs/CreateWeatherForecastRequest.cs and UpdateWeatherForecastRequest.cs: `DateOnly Date`, `int TemperatureC`, `.InclusiveBetween(-100, 100)` "The forecast temperature must be between -100 and 100."';
 const DECISION = "Decision by Toma Rosa (GitHub t-rosa), 2026-12-05";
 const LIMITS =
   "Picks stay within the calendar's year dropdown; summaries are at most 100 printable ASCII characters; typed temperatures are plain integers, .5 fractions, or empty; an edited forecast always has a summary; English locale only.";
@@ -681,7 +723,9 @@ lawProperty(
       history: { constructed: "day picked in New York" },
       corrupt: (trace, plan) => {
         const picked = plan.picked;
-        return picked === null ? undefined : replace(trace, "shown-picked", shown(addDays(picked, -1)));
+        return picked === null
+          ? undefined
+          : replace(trace, "shown-picked", shown(addDays(picked, -1)));
       },
     },
   ],

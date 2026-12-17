@@ -7,8 +7,8 @@
       "projectPath": "${workspaceFolder}/ReactWeaver.Server/ReactWeaver.Server.csproj"
     },
     {
-      "name": "Dev Preview",
-      "runtimeArgs": ["run-script", "preview"],
+      "name": "Dev Client",
+      "runtimeArgs": ["run-script", "dev"],
       "runtimeExecutable": "npm",
       "skipFiles": ["<node_internals>/**"],
       "type": "node",
@@ -16,8 +16,8 @@
       "cwd": "${workspaceFolder}/ReactWeaver.Client"
     },
     {
-      "name": "Dev Client",
-      "runtimeArgs": ["run-script", "dev"],
+      "name": "Preview Client",
+      "runtimeArgs": ["run-script", "preview"],
       "runtimeExecutable": "npm",
       "skipFiles": ["<node_internals>/**"],
       "type": "node",
@@ -34,8 +34,8 @@
   ],
   "compounds": [
     {
-      "name": "Debug Preview",
-      "configurations": ["Server", "Dev Preview", "Browser"],
+      "name": "Debug Dev",
+      "configurations": ["Server", "Dev Client", "Browser"],
       "presentation": {
         "hidden": false,
         "group": "",
@@ -44,8 +44,8 @@
       "stopAll": true
     },
     {
-      "name": "Debug Dev",
-      "configurations": ["Server", "Dev Client", "Browser"],
+      "name": "Debug Preview",
+      "configurations": ["Server", "Preview Client", "Browser"],
       "presentation": {
         "hidden": false,
         "group": "",

@@ -37,14 +37,18 @@ export function UserActions(props: UserActionsProps) {
           <DropdownMenuGroup>
             <DropdownMenuLabel>{m.common_actions()}</DropdownMenuLabel>
             <DropdownMenuItem onClick={handleCopyIdClick}>{m.common_copy_id()}</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => setAlertOpen(true)}>
-              {m.common_remove()}
-            </DropdownMenuItem>
+            {props.row.getCanSelect() && (
+              <React.Fragment>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => setAlertOpen(true)}>
+                  {m.common_remove()}
+                </DropdownMenuItem>
+              </React.Fragment>
+            )}
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
-      <RemoveUser open={alertOpen} setOpen={setAlertOpen} id={user.id} />
+      <RemoveUser open={alertOpen} setOpen={setAlertOpen} id={user.id} email={user.email} />
     </React.Fragment>
   );
 }
