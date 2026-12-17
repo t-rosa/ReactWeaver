@@ -6,18 +6,26 @@
  */
 
 export * from "./confirmEmailParams";
+//#if (!empty)
 export * from "./createWeatherForecastRequest";
+//#endif
 export * from "./forgotPasswordRequest";
 export * from "./iFormFile";
 export * from "./loginParams";
 export * from "./loginRequest";
 export * from "./problemDetails";
 export * from "./registerRequest";
+//#if (!empty)
 export * from "./removeWeatherForecastsRequest";
+//#endif
 export * from "./resendConfirmationEmailRequest";
 export * from "./resetPasswordRequest";
 export * from "./updateUserInfoRequest";
+//#if (!empty)
 export * from "./updateWeatherForecastRequest";
+//#endif
 export * from "./uploadAvatarBody";
 export * from "./userResponse";
+//#if (!empty)
 export * from "./weatherForecastResponse";
+//#endif

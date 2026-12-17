@@ -37,10 +37,44 @@
         "ReactWeaver.Client/playwright-report/**",
         "ReactWeaver.Client/blob-report/**",
         "ReactWeaver.Client/playwright/.cache/**"
+      ],
+      "modifiers": [
+        {
+          "condition": "(empty)",
+          "exclude": [
+            "ReactWeaver.Server/ReactWeaver.Server.json",
+            "ReactWeaver.Server/Modules/WeatherForecasts/**",
+            "ReactWeaver.Server/Migrations/*_WeatherForecasts.*",
+            "ReactWeaver.Tests/Modules/WeatherForecasts/**",
+            "ReactWeaver.Client/src/app/routeTree.gen.ts",
+            "ReactWeaver.Client/src/app/routes/_app/forecasts/**",
+            "ReactWeaver.Client/src/features/forecasts/**",
+            "ReactWeaver.Client/src/lib/api/endpoints/weather-forecasts/**",
+            "ReactWeaver.Client/src/lib/api/zod/weather-forecasts/**",
+            "ReactWeaver.Client/src/lib/api/models/*[Ww]eatherForecast*"
+          ]
+        }
       ]
     }
   ],
   "guids": ["9211db2f-6a5f-49fd-9f9a-99b1f28fd34d"],
+  "SpecialCustomOperations": {
+    "**/*.tsx": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "if": ["//#if"],
+            "else": ["//#else"],
+            "elseif": ["//#elseif"],
+            "endif": ["//#endif"],
+            "trim": true,
+            "wholeLine": true
+          }
+        }
+      ]
+    }
+  },
   "primaryOutputs": [{ "path": "ReactWeaver.slnx" }, { "path": "README.md" }],
   "postActions": [
     {
@@ -122,6 +156,12 @@
     }
   },
   "symbols": {
+    "empty": {
+      "type": "parameter",
+      "datatype": "bool",
+      "description": "If specified, excludes the WeatherForecasts sample (API, migration, tests and UI).",
+      "defaultValue": "false"
+    },
     "skipRestore": {
       "type": "parameter",
       "datatype": "bool",

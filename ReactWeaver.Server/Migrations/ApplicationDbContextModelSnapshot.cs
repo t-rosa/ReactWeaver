@@ -279,6 +279,7 @@ namespace ReactWeaver.Server.Migrations
                     b.ToTable("users", "application");
                 });
 
+            //#if (!empty)
             modelBuilder.Entity("ReactWeaver.Server.Modules.WeatherForecasts.WeatherForecast", b =>
                 {
                     b.Property<Guid>("Id")
@@ -322,6 +323,7 @@ namespace ReactWeaver.Server.Migrations
                     b.ToTable("weather_forecasts", "application");
                 });
 
+            //#endif
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -379,6 +381,7 @@ namespace ReactWeaver.Server.Migrations
                         .HasConstraintName("fk_user_tokens_users_user_id");
                 });
 
+            //#if (!empty)
             modelBuilder.Entity("ReactWeaver.Server.Modules.WeatherForecasts.WeatherForecast", b =>
                 {
                     b.HasOne("ReactWeaver.Server.Modules.Users.User", null)
@@ -388,6 +391,7 @@ namespace ReactWeaver.Server.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_weather_forecasts_users_user_id");
                 });
+            //#endif
 #pragma warning restore 612, 618
         }
     }

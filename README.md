@@ -29,6 +29,12 @@ dotnet new react-weaver -o MyProject
 
 NuGet and npm packages are restored automatically (npm asks for confirmation, or pass `--allow-scripts yes`). Use `--no-restore` to opt out.
 
+Use `--empty` to scaffold without the WeatherForecasts sample.
+
+### Maintaining the template
+
+Sample code is wrapped in `//#if (!empty)` markers, including in generated files (`ApplicationDbContextModelSnapshot.cs`, `src/lib/api/{endpoints,models}/index.ts`). Re-add them after `dotnet ef migrations add` or `npm run openapi`; the Template workflow fails otherwise.
+
 <!--#endif -->
 ## Prerequisites
 

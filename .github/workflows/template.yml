@@ -12,8 +12,14 @@ env:
 
 jobs:
   template:
-    name: Scaffold & build template
+    name: Scaffold & build template (${{ matrix.variant.name }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant:
+          - { name: full, args: "" }
+          - { name: empty, args: "--empty" }
 
     steps:
       - uses: actions/checkout@v4
@@ -35,8 +41,9 @@ jobs:
       - name: Scaffold
         run: |
           dotnet new install ./template
-          dotnet new react-weaver -n AcmeStore -o app --allow-scripts yes
+          dotnet new react-weaver -n AcmeStore -o app --allow-scripts yes ${{ matrix.variant.args }}
           test -d app/AcmeStore.Client/node_modules
+          ! grep -rn --exclude-dir=node_modules -E '//#(if|else|endif)' app
 
       - name: Client
         working-directory: app/AcmeStore.Client
@@ -50,3 +57,10 @@ jobs:
           dotnet build AcmeStore.slnx --configuration Release
           dotnet test AcmeStore.slnx --configuration Release --no-build
           dotnet publish AcmeStore.Server --configuration Release --no-build
+
+      # Fails if the //#if markers in ApplicationDbContextModelSnapshot.cs were lost on regeneration.
+      - name: Migrations in sync
+        working-directory: app
+        run: |
+          dotnet tool install --global dotnet-ef
+          dotnet ef migrations has-pending-model-changes --project AcmeStore.Server --configuration Release --no-build

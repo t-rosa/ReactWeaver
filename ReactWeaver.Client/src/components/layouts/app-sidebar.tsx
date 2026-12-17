@@ -1,4 +1,3 @@
-import { LanguageSwitcher } from "#src/features/i18n/components/language-switcher.tsx";
 import { Avatar, AvatarFallback, AvatarImage } from "#src/components/ui/avatar.tsx";
 import {
   DropdownMenu,
@@ -23,6 +22,9 @@ import {
 } from "#src/components/ui/sidebar.tsx";
 import { Authorize } from "#src/features/auth/components/authorize.tsx";
 import { LogoutMenuItem } from "#src/features/auth/components/logout-menu-item.tsx";
+import { useUser } from "#src/features/auth/hooks/use-user.ts";
+import { LanguageSwitcher } from "#src/features/i18n/components/language-switcher.tsx";
+import { ThemeSwitcher } from "#src/features/theme/components/theme-switcher.tsx";
 import { m } from "#src/lib/i18n/paraglide/messages.js";
 import {
   ChartPieSliceIcon,
@@ -32,12 +34,12 @@ import {
   LifebuoyIcon,
   PaperPlaneTiltIcon,
   UserCircleIcon,
+  //#if (!empty)
   WindIcon,
+  //#endif
 } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
-import { useUser } from "#src/features/auth/hooks/use-user.ts";
-import { ThemeSwitcher } from "#src/features/theme/components/theme-switcher.tsx";
 
 const data = {
   navMain: [
@@ -46,11 +48,13 @@ const data = {
       url: "/dashboard",
       icon: <GridFourIcon />,
     },
+    //#if (!empty)
     {
       label: () => m.nav_forecasts(),
       url: "/forecasts",
       icon: <WindIcon />,
     },
+    //#endif
   ],
   navSecondary: [
     {
@@ -143,12 +147,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     </Item>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem nativeButton={false} render={<Link to={"/profile"} />}>
+                  <DropdownMenuItem render={<Link to={"/profile"} />}>
                     <UserCircleIcon />
                     {m.nav_profile()}
                   </DropdownMenuItem>
                   <Authorize role="Admin">
-                    <DropdownMenuItem nativeButton={false} render={<Link to="/admin/dashboard" />}>
+                    <DropdownMenuItem render={<Link to="/admin/dashboard" />}>
                       <ChartPieSliceIcon />
                       {m.nav_administration()}
                     </DropdownMenuItem>

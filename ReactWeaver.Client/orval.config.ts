@@ -27,9 +27,11 @@ export default defineConfig({
   zod: {
     input,
     output: {
-      mode: "single",
-      target: "src/lib/api/zod.ts",
+      mode: "tags-split",
+      target: "src/lib/api/zod",
       client: "zod",
+      formatter: "oxfmt",
+      indexFiles: false,
       override: {
         zod: {
           version: 4,

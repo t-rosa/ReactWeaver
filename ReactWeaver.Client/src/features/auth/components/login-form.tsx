@@ -111,7 +111,7 @@ export function LoginForm() {
               {login.isPending ? m.auth_logging_in() : m.auth_login()}
               {login.isPending && <Spinner />}
             </Button>
-            <Button variant="link" nativeButton={false} render={<Link to="/forgot-password" />}>
+            <Button variant="link" render={<Link to="/forgot-password" />}>
               {m.auth_forgot_password_link()}
             </Button>
           </FieldGroup>

@@ -1,4 +1,7 @@
-import { CreateWeatherForecastBody, UpdateWeatherForecastBody } from "#src/lib/api/zod.ts";
+import {
+  CreateWeatherForecastBody,
+  UpdateWeatherForecastBody,
+} from "#src/lib/api/zod/weather-forecasts/weather-forecasts.ts";
 import { m } from "#src/lib/i18n/paraglide/messages.js";
 
 // The generated schemas only check that temperatureC is an integer; the server
