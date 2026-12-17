@@ -12,6 +12,34 @@
     "type": "solution"
   },
   "preferNameDirectory": true,
+  "sources": [
+    {
+      "exclude": [
+        "**/[Bb]in/**",
+        "**/[Oo]bj/**",
+        ".template.config/**/*",
+        "**/*.filelist",
+        "**/*.user",
+        "**/*.lock.json",
+        ".git/**",
+        "**/.vs/**",
+        "**/node_modules/**",
+        "**/.tanstack/**",
+        "garage/data/**",
+        "garage/meta/**",
+        "ReactWeaver.Server/keys/**",
+        "ReactWeaver.Client/.vscode/**",
+        "ReactWeaver.Client/dist/**",
+        "ReactWeaver.Client/src/lib/i18n/paraglide/**",
+        "ReactWeaver.Client/src/lib/i18n/project.inlang/cache/**",
+        "ReactWeaver.Client/test-results/**",
+        "ReactWeaver.Client/playwright-report/**",
+        "ReactWeaver.Client/blob-report/**",
+        "ReactWeaver.Client/playwright/.cache/**"
+      ]
+    }
+  ],
+  "guids": ["9211db2f-6a5f-49fd-9f9a-99b1f28fd34d"],
   "forms": {
     "splitConsecutiveCapitals": {
       "identifier": "replace",
@@ -59,6 +87,83 @@
       "valueSource": "name",
       "valueTransform": "toKebabCase",
       "replaces": "react-weaver"
+    },
+    "httpsPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": { "low": 7000, "high": 7300, "fallback": 7000 },
+      "replaces": "7000",
+      "onlyIf": [{ "after": "localhost:" }]
+    },
+    "httpPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": { "low": 5000, "high": 5300, "fallback": 5000 },
+      "replaces": "5000",
+      "onlyIf": [{ "after": "localhost:" }]
+    },
+    "spaPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": { "low": 50000, "high": 50300, "fallback": 50000 },
+      "replaces": "50000",
+      "onlyIf": [{ "after": "localhost:" }, { "after": "?? \"" }]
+    },
+    "dbPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": { "low": 5432, "high": 5532, "fallback": 5432 },
+      "replaces": "5432",
+      "onlyIf": [{ "before": ":5432" }, { "after": "Port=" }]
+    },
+    "s3Port": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": { "low": 3900, "high": 3950, "fallback": 3900 },
+      "replaces": "3900",
+      "onlyIf": [{ "before": ":3900" }, { "after": "localhost:" }]
+    },
+    "s3AdminPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": { "low": 3951, "high": 3999, "fallback": 3903 },
+      "replaces": "3903",
+      "onlyIf": [{ "before": ":3903" }]
+    },
+    "guidA": { "type": "generated", "generator": "guid", "parameters": { "defaultFormat": "n" } },
+    "guidB": { "type": "generated", "generator": "guid", "parameters": { "defaultFormat": "n" } },
+    "guidC": { "type": "generated", "generator": "guid", "parameters": { "defaultFormat": "n" } },
+    "guidD": { "type": "generated", "generator": "guid", "parameters": { "defaultFormat": "n" } },
+    "guidE": { "type": "generated", "generator": "guid", "parameters": { "defaultFormat": "n" } },
+    "garageRpcSecret": {
+      "type": "generated",
+      "generator": "join",
+      "parameters": { "symbols": [{ "type": "ref", "value": "guidA" }, { "type": "ref", "value": "guidB" }] },
+      "replaces": "3b0010ca36828e082702f5fdc655300018634c5cba6a7054a81477b1f77a548d"
+    },
+    "s3SecretKey": {
+      "type": "generated",
+      "generator": "join",
+      "parameters": { "symbols": [{ "type": "ref", "value": "guidC" }, { "type": "ref", "value": "guidD" }] },
+      "replaces": "4928390da1c52eec7749f78bec875ec29455e71892fae2dda14830ad6b47e327"
+    },
+    "s3AccessKey": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": { "source": "guidE", "steps": [{ "regex": "^(.{24}).*$", "replacement": "GK$1" }] },
+      "replaces": "GKc7fd0de26f45b2fcc2f8a1d1"
+    },
+    "garageAdminToken": {
+      "type": "generated",
+      "generator": "guid",
+      "parameters": { "defaultFormat": "n" },
+      "replaces": "ADMIN_TOKEN"
+    },
+    "garageMetricsToken": {
+      "type": "generated",
+      "generator": "guid",
+      "parameters": { "defaultFormat": "n" },
+      "replaces": "METRICS_TOKEN"
     }
   }
 }

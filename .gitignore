@@ -39,7 +39,7 @@ bld/
 #wwwroot/
 
 # Visual Studio Code
-# .vscode/
+.vscode/
 
 # Visual Studio 2017 auto generated files
 Generated\ Files/
@@ -377,3 +377,6 @@ keys/
 # Garage
 garage/data
 garage/meta
+
+# Inlang
+**/project.inlang/cache/

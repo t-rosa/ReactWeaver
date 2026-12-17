@@ -103,21 +103,10 @@ Apply layout.
 docker exec -it react-weaver.garage ./garage layout apply --version 1
 ```
 
-Create a new S3 key
+Import the S3 key already configured in appsettings.Development.json.
 
 ```bash
-docker exec -it react-weaver.garage ./garage key create react-weaver
-```
-
-Copy the “Key ID” and “Secret key” and paste them into the appsettings.Development.json file.
-
-```bash
-  "Storage": {
-    "ServiceUrl": "http://localhost:3900",
-    "AccessKey": "paste-key-id-here",
-    "SecretKey": "paste-secret-key-here",
-    "Bucket": "uploads"
-  },
+docker exec -it react-weaver.garage ./garage key import --yes -n react-weaver GKc7fd0de26f45b2fcc2f8a1d1 4928390da1c52eec7749f78bec875ec29455e71892fae2dda14830ad6b47e327
 ```
 
 Create a new bucket
