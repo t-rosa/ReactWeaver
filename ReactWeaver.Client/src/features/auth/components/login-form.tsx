@@ -42,13 +42,13 @@ export function LoginForm() {
   const login = useLogin({
     mutation: {
       onError(error) {
-        toast.add({ type: "error", title: m.common_error_occurred() });
+        toast({ type: "error", title: m.common_error_occurred() });
         form.setError("root", {
           message: error.response?.data.detail ?? m.common_error_occurred(),
         });
       },
       async onSuccess() {
-        toast.add({ type: "success", title: m.auth_connected() });
+        toast({ type: "success", title: m.auth_connected() });
         await navigate({ to: "/dashboard" });
       },
     },

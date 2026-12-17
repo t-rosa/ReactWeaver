@@ -32,7 +32,7 @@ export function ForgotPasswordForm() {
   const forgotPassword = useForgotPassword({
     mutation: {
       onError(error) {
-        toast.add({
+        toast({
           type: "error",
           title: m.common_error_occurred(),
         });

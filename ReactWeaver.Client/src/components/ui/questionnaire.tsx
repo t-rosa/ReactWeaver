@@ -1,8 +1,6 @@
-"use client";
-
-import * as React from "react";
 import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionnaire";
 import { cn } from "cn";
+import * as React from "react";
 
 import { buttonVariants, type Button } from "#src/components/ui/button.tsx";
 import { CheckIcon } from "@phosphor-icons/react";

@@ -11,18 +11,18 @@ export function LogoutMenuItem() {
   const logout = useLogout({
     mutation: {
       async onSuccess() {
-        toast.add({ type: "success", title: m.auth_logged_out() });
+        toast({ type: "success", title: m.auth_logged_out() });
         await navigate({ to: "/" });
       },
       onError(error) {
         if (error.response?.data.detail) {
-          toast.add({
+          toast({
             type: "error",
             title: error.response.data.title,
             description: error.response.data.detail,
           });
         } else {
-          toast.add({
+          toast({
             type: "error",
             title: m.common_error_occurred(),
           });

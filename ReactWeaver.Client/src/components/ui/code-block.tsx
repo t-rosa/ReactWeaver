@@ -1,8 +1,6 @@
-"use client";
-
-import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
+import * as React from "react";
 
 import { Button } from "#src/components/ui/button.tsx";
 import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
@@ -108,8 +106,8 @@ function CodeBlockCopyButton({
         size={size}
         aria-label={copied ? "Copied" : "Copy"}
         className={cn(className)}
-        onClick={(event) => {
-          onClick?.(event);
+        onClick={(event, details) => {
+          onClick?.(event, details);
           navigator.clipboard
             .writeText(value)
             .then(() => setCopied(true))
@@ -227,11 +225,11 @@ function CodeBlockFooter({ className, ...props }: React.ComponentProps<"div">) {
 
 export {
   CodeBlock,
-  CodeBlockHeader,
-  CodeBlockTitle,
   CodeBlockActions,
-  CodeBlockCopyButton,
   CodeBlockContent,
-  CodeBlockLine,
+  CodeBlockCopyButton,
   CodeBlockFooter,
+  CodeBlockHeader,
+  CodeBlockLine,
+  CodeBlockTitle,
 };

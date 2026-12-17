@@ -16,8 +16,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "#src/components/ui/popo
 import { Spinner } from "#src/components/ui/spinner.tsx";
 import { Textarea } from "#src/components/ui/textarea.tsx";
 import { toast } from "#src/components/ui/toast.tsx";
-import { getDateLocale } from "#src/features/forecasts/utils/get-date-locale.ts";
 import { CreateForecastFormSchema } from "#src/features/forecasts/utils/forecast-form-schema.ts";
+import { getDateLocale } from "#src/features/forecasts/utils/get-date-locale.ts";
 import {
   getGetWeatherForecastsQueryKey,
   useCreateWeatherForecast,
@@ -47,7 +47,7 @@ export function CreateForecast() {
   const createForecast = useCreateWeatherForecast({
     mutation: {
       onError(error) {
-        toast.add({ type: "error", title: m.common_error_occurred() });
+        toast({ type: "error", title: m.common_error_occurred() });
         form.setError("root", {
           message: error.response?.data.detail ?? m.common_error_occurred(),
         });
