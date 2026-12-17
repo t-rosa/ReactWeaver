@@ -22,6 +22,7 @@
         "**/*.user",
         "**/*.lock.json",
         ".git/**",
+        ".github/workflows/template.yml",
         "**/.vs/**",
         "**/node_modules/**",
         "**/.tanstack/**",

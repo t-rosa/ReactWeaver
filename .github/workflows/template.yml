@@ -1,0 +1,52 @@
+name: Template
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+env:
+  DOTNET_VERSION: "11.x"
+  NODE_VERSION: "lts/*"
+
+jobs:
+  template:
+    name: Scaffold & build template
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: template
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: template/ReactWeaver.Client/package-lock.json
+
+      - name: Scaffold
+        run: |
+          dotnet new install ./template
+          dotnet new react-weaver -n AcmeStore -o app
+
+      - name: Client
+        working-directory: app/AcmeStore.Client
+        run: |
+          npm ci
+          npm run build
+          npx vitest run --passWithNoTests
+
+      - name: Server
+        working-directory: app
+        run: |
+          dotnet build AcmeStore.slnx --configuration Release
+          dotnet test AcmeStore.slnx --configuration Release --no-build
+          dotnet publish AcmeStore.Server --configuration Release --no-build
