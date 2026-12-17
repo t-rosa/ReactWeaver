@@ -35,12 +35,12 @@ jobs:
       - name: Scaffold
         run: |
           dotnet new install ./template
-          dotnet new react-weaver -n AcmeStore -o app
+          dotnet new react-weaver -n AcmeStore -o app --allow-scripts yes
+          test -d app/AcmeStore.Client/node_modules
 
       - name: Client
         working-directory: app/AcmeStore.Client
         run: |
-          npm ci
           npm run build
           npx vitest run --passWithNoTests
 

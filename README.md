@@ -2,7 +2,8 @@
 
 Full-stack starter that ships a production-ready ASP.NET Core API with a modern React front-end, wired together with Identity, EF Core, and a PostgreSQL dev database.
 
-## Template Quickstart _(delete after scaffolding)_
+<!--#if (false) -->
+## Template Quickstart
 
 1. Clone the repo
 
@@ -26,6 +27,9 @@ dotnet new install .
 dotnet new react-weaver -o MyProject
 ```
 
+NuGet and npm packages are restored automatically (npm asks for confirmation, or pass `--allow-scripts yes`). Use `--no-restore` to opt out.
+
+<!--#endif -->
 ## Prerequisites
 
 - [Git](https://git-scm.com/)
@@ -44,12 +48,13 @@ dotnet new react-weaver -o MyProject
 
 1. Initialize git
 
+<!--#if (false) -->
 ```bash
 rm -rf .git
 ```
 
+<!--#endif -->
 ```bash
-
 git init
 ```
 

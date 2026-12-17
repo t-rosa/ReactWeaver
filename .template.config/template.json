@@ -41,6 +41,45 @@
     }
   ],
   "guids": ["9211db2f-6a5f-49fd-9f9a-99b1f28fd34d"],
+  "primaryOutputs": [{ "path": "ReactWeaver.slnx" }, { "path": "README.md" }],
+  "postActions": [
+    {
+      "id": "restore",
+      "condition": "(!skipRestore)",
+      "description": "Restore NuGet packages required by this solution.",
+      "manualInstructions": [{ "text": "Run 'dotnet restore'" }],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "args": { "files": ["ReactWeaver.slnx"] },
+      "continueOnError": true
+    },
+    {
+      "id": "npm-install-windows",
+      "condition": "(!skipRestore && OS == \"Windows_NT\")",
+      "description": "Install npm packages required by the client.",
+      "manualInstructions": [{ "text": "Run 'npm install' in the client folder" }],
+      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
+      "args": { "executable": "cmd", "args": "/c \"cd *.Client && npm install\"", "redirectStandardOutput": false },
+      "continueOnError": true
+    },
+    {
+      "id": "npm-install",
+      "condition": "(!skipRestore && OS != \"Windows_NT\")",
+      "description": "Install npm packages required by the client.",
+      "manualInstructions": [{ "text": "Run 'npm install' in the client folder" }],
+      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
+      "args": { "executable": "sh", "args": "-c \"cd *.Client && npm install\"", "redirectStandardOutput": false },
+      "continueOnError": true
+    },
+    {
+      "id": "open-readme",
+      "condition": "(HostIdentifier != \"dotnetcli\" && HostIdentifier != \"dotnetcli-preview\")",
+      "description": "Open README.md in the editor.",
+      "manualInstructions": [],
+      "actionId": "84C0DA21-51C8-4541-9940-6CA19AF04EE6",
+      "args": { "files": "1" },
+      "continueOnError": true
+    }
+  ],
   "forms": {
     "splitConsecutiveCapitals": {
       "identifier": "replace",
@@ -83,6 +122,20 @@
     }
   },
   "symbols": {
+    "skipRestore": {
+      "type": "parameter",
+      "datatype": "bool",
+      "description": "If specified, skips the automatic restore of NuGet and npm packages on create.",
+      "defaultValue": "false"
+    },
+    "OS": {
+      "type": "bind",
+      "binding": "env:OS"
+    },
+    "HostIdentifier": {
+      "type": "bind",
+      "binding": "HostIdentifier"
+    },
     "appSlug": {
       "type": "derived",
       "valueSource": "name",
