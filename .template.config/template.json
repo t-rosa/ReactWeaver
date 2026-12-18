@@ -78,30 +78,33 @@
   "primaryOutputs": [{ "path": "ReactWeaver.slnx" }, { "path": "README.md" }],
   "postActions": [
     {
-      "id": "restore",
-      "condition": "(!skipRestore)",
-      "description": "Restore NuGet packages required by this solution.",
-      "manualInstructions": [{ "text": "Run 'dotnet restore'" }],
-      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
-      "args": { "files": ["ReactWeaver.slnx"] },
-      "continueOnError": true
-    },
-    {
-      "id": "npm-install-windows",
+      "id": "install-dependencies-windows",
       "condition": "(!skipRestore && OS == \"Windows_NT\")",
-      "description": "Install npm packages required by the client.",
-      "manualInstructions": [{ "text": "Run 'npm install' in the client folder" }],
+      "description": "Install dependencies",
+      "manualInstructions": [
+        { "text": "Run 'dotnet restore', then 'npm install' in the client folder" }
+      ],
       "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
-      "args": { "executable": "cmd", "args": "/c \"cd *.Client && npm install\"", "redirectStandardOutput": false },
+      "args": {
+        "executable": "cmd",
+        "args": "/c \"dotnet restore && cd *.Client && npm install\"",
+        "redirectStandardOutput": false
+      },
       "continueOnError": true
     },
     {
-      "id": "npm-install",
+      "id": "install-dependencies",
       "condition": "(!skipRestore && OS != \"Windows_NT\")",
-      "description": "Install npm packages required by the client.",
-      "manualInstructions": [{ "text": "Run 'npm install' in the client folder" }],
+      "description": "Install dependencies",
+      "manualInstructions": [
+        { "text": "Run 'dotnet restore', then 'npm install' in the client folder" }
+      ],
       "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
-      "args": { "executable": "sh", "args": "-c \"cd *.Client && npm install\"", "redirectStandardOutput": false },
+      "args": {
+        "executable": "sh",
+        "args": "-c \"dotnet restore && cd *.Client && npm install\"",
+        "redirectStandardOutput": false
+      },
       "continueOnError": true
     },
     {
@@ -165,7 +168,7 @@
     "skipRestore": {
       "type": "parameter",
       "datatype": "bool",
-      "description": "If specified, skips the automatic restore of NuGet and npm packages on create.",
+      "description": "If specified, skips dependency installation (dotnet restore + npm install) after creation.",
       "defaultValue": "false"
     },
     "OS": {
@@ -232,19 +235,32 @@
     "garageRpcSecret": {
       "type": "generated",
       "generator": "join",
-      "parameters": { "symbols": [{ "type": "ref", "value": "guidA" }, { "type": "ref", "value": "guidB" }] },
+      "parameters": {
+        "symbols": [
+          { "type": "ref", "value": "guidA" },
+          { "type": "ref", "value": "guidB" }
+        ]
+      },
       "replaces": "3b0010ca36828e082702f5fdc655300018634c5cba6a7054a81477b1f77a548d"
     },
     "s3SecretKey": {
       "type": "generated",
       "generator": "join",
-      "parameters": { "symbols": [{ "type": "ref", "value": "guidC" }, { "type": "ref", "value": "guidD" }] },
+      "parameters": {
+        "symbols": [
+          { "type": "ref", "value": "guidC" },
+          { "type": "ref", "value": "guidD" }
+        ]
+      },
       "replaces": "4928390da1c52eec7749f78bec875ec29455e71892fae2dda14830ad6b47e327"
     },
     "s3AccessKey": {
       "type": "generated",
       "generator": "regex",
-      "parameters": { "source": "guidE", "steps": [{ "regex": "^(.{24}).*$", "replacement": "GK$1" }] },
+      "parameters": {
+        "source": "guidE",
+        "steps": [{ "regex": "^(.{24}).*$", "replacement": "GK$1" }]
+      },
       "replaces": "GKc7fd0de26f45b2fcc2f8a1d1"
     },
     "garageAdminToken": {

@@ -3,6 +3,7 @@
 Full-stack starter that ships a production-ready ASP.NET Core API with a modern React front-end, wired together with Identity, EF Core, and a PostgreSQL dev database.
 
 <!--#if (false) -->
+
 ## Template Quickstart
 
 1. Clone the repo
@@ -27,15 +28,39 @@ dotnet new install .
 dotnet new react-weaver -o MyProject
 ```
 
-NuGet and npm packages are restored automatically (npm asks for confirmation, or pass `--allow-scripts yes`). Use `--no-restore` to opt out.
+`dotnet new` asks whether to install dependencies (`dotnet restore` + `npm install`). Pass `--allow-scripts yes` to accept without the prompt, or `--no-restore` to skip it.
 
-Use `--empty` to scaffold without the WeatherForecasts sample.
+#### Options
+
+Template options:
+
+| Option          | Description                                                                      | Default |
+| --------------- | -------------------------------------------------------------------------------- | ------- |
+| `-e`, `--empty` | Excludes the WeatherForecasts sample (API, migration, tests and UI).             | `false` |
+| `--no-restore`  | Skips dependency installation (`dotnet restore` + `npm install`) after creation. | `false` |
+
+`dotnet new` options:
+
+| Option                              | Description                                                     | Default        |
+| ----------------------------------- | --------------------------------------------------------------- | -------------- |
+| `-o`, `--output <output>`           | Folder where the project is created.                            | Current folder |
+| `--allow-scripts <No\|Prompt\|Yes>` | Whether the dependency installation runs: ask, always or never. | `Prompt`       |
+| `--dry-run`                         | Shows what would be created without writing anything.           | `false`        |
+| `--force`                           | Overwrites existing files in the output folder.                 | `false`        |
+| `--no-update-check`                 | Skips the check for a newer template version.                   | `false`        |
+
+Example: a project named `AcmeStore`, without the sample, dependencies installed without prompting.
+
+```bash
+dotnet new react-weaver -n AcmeStore -o AcmeStore --empty --allow-scripts yes
+```
 
 ### Maintaining the template
 
 Sample code is wrapped in `//#if (!empty)` markers, including in generated files (`ApplicationDbContextModelSnapshot.cs`, `src/lib/api/{endpoints,models}/index.ts`). Re-add them after `dotnet ef migrations add` or `npm run openapi`; the Template workflow fails otherwise.
 
 <!--#endif -->
+
 ## Prerequisites
 
 - [Git](https://git-scm.com/)
@@ -54,12 +79,6 @@ Sample code is wrapped in `//#if (!empty)` markers, including in generated files
 
 1. Initialize git
 
-<!--#if (false) -->
-```bash
-rm -rf .git
-```
-
-<!--#endif -->
 ```bash
 git init
 ```
@@ -70,19 +89,13 @@ git init
 docker compose up -d
 ```
 
-3. Build the app
-
-```bash
-dotnet publish ReactWeaver.Server -o ReactWeaver.Server/bin/Production
-```
-
-4. Launch the app
+3. Launch the app
 
 ```bash
 dotnet run --project ReactWeaver.Server
 ```
 
-5. You can login with email "admin@react-weaver.com" and password "Admin123!"
+4. You can login with email "admin@react-weaver.com" and password "Admin123!"
 
 - Enable SMTP (Gmail)
 
