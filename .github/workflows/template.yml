@@ -2,6 +2,7 @@ name: Template
 
 on:
   workflow_dispatch:
+  workflow_call:
   push:
     branches:
       - main
@@ -40,7 +41,8 @@ jobs:
 
       - name: Scaffold
         run: |
-          dotnet new install ./template
+          dotnet pack ./template/.template.config -o packages
+          dotnet new install packages/*.nupkg
           dotnet new react-weaver -n AcmeStore -o app --allow-scripts yes ${{ matrix.variant.args }}
           test -d app/AcmeStore.Client/node_modules
           ! grep -rn --exclude-dir=node_modules -E '//#(if|else|endif)' app

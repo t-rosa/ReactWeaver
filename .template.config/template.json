@@ -22,7 +22,9 @@
         "**/*.user",
         "**/*.lock.json",
         ".git/**",
+        "LICENSE",
         ".github/workflows/template.yml",
+        ".github/workflows/publish.yml",
         "**/.vs/**",
         "**/node_modules/**",
         "**/.tanstack/**",
@@ -87,7 +89,7 @@
       "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
       "args": {
         "executable": "cmd",
-        "args": "/c \"dotnet restore && cd *.Client && npm install\"",
+        "args": "/c \"echo. && echo [1/2] Restoring .NET packages... && dotnet restore && echo. && echo [2/2] Installing npm packages, this can take a minute... && cd *.Client && npm install && echo. && echo Dependencies installed.\"",
         "redirectStandardOutput": false
       },
       "continueOnError": true
@@ -102,7 +104,7 @@
       "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
       "args": {
         "executable": "sh",
-        "args": "-c \"dotnet restore && cd *.Client && npm install\"",
+        "args": "-c \"echo && echo '[1/2] Restoring .NET packages...' && dotnet restore && echo && echo '[2/2] Installing npm packages, this can take a minute...' && cd *.Client && npm install && echo && echo 'Dependencies installed.'\"",
         "redirectStandardOutput": false
       },
       "continueOnError": true

@@ -6,23 +6,15 @@ Full-stack starter that ships a production-ready ASP.NET Core API with a modern 
 
 ## Template Quickstart
 
-1. Clone the repo
+1. Install the template from NuGet
 
 ```bash
-git clone https://github.com/t-rosa/ReactWeaver.git
+dotnet new install ReactWeaver.Templates
 ```
 
-2. Install the template
+Run `dotnet new update` later to get new versions.
 
-```bash
-cd ReactWeaver
-```
-
-```bash
-dotnet new install .
-```
-
-3. Scaffold a new project
+2. Scaffold a new project
 
 ```bash
 dotnet new react-weaver -o MyProject
@@ -57,7 +49,19 @@ dotnet new react-weaver -n AcmeStore -o AcmeStore --empty --allow-scripts yes
 
 ### Maintaining the template
 
+Test local changes by packing and installing the template from the repository:
+
+```bash
+dotnet pack .template.config
+dotnet new uninstall ReactWeaver.Templates
+dotnet new install .template.config/bin/Release/ReactWeaver.Templates.0.0.0-local.nupkg
+```
+
+The package contains exactly what git would ship (tracked and untracked files, minus `.gitignore`). Re-run the three commands after each change (`uninstall` reports "not found" the first time). Don't update with `install --force`: reinstalling the same version registers it twice and `dotnet new react-weaver` then fails with "Sequence contains more than one matching element". Avoid `dotnet new install .`: the engine scans `node_modules`, which makes every `dotnet new` very slow.
+
 Sample code is wrapped in `//#if (!empty)` markers, including in generated files (`ApplicationDbContextModelSnapshot.cs`, `src/lib/api/{endpoints,models}/index.ts`). Re-add them after `dotnet ef migrations add` or `npm run openapi`; the Template workflow fails otherwise.
+
+To release, push a tag such as `v1.2.0`: the Publish workflow tests the template, packs it with that version and pushes it to NuGet through Trusted Publishing (repository variable `NUGET_USER` = nuget.org username).
 
 <!--#endif -->
 

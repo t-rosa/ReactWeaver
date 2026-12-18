@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>ReactWeaver.Templates</PackageId>
+    <Version>0.0.0-local</Version>
+    <Authors>Toma Rosa</Authors>
+    <Description>Weaving the power of ASP.NET Core and React into one seamless experience. Full Stack SPA Template.</Description>
+    <PackageTags>dotnet-new;templates;aspnetcore;react;spa</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/t-rosa/ReactWeaver</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/t-rosa/ReactWeaver</RepositoryUrl>
+    <PackageType>Template</PackageType>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeSymbols>false</IncludeSymbols>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <RepoRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..'))</RepoRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <!-- Packs exactly what git would ship (tracked + untracked, minus .gitignore): no node_modules, bin, obj or local data. -->
+  <Target Name="AddTemplateContent" BeforeTargets="_GetPackageFiles">
+    <Exec Command="git ls-files -co --exclude-standard" WorkingDirectory="$(RepoRoot)" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" ItemName="_TemplateGitFile" />
+    </Exec>
+    <ItemGroup>
+      <None Include="$(RepoRoot)%(_TemplateGitFile.Identity)"
+            Condition="Exists('$(RepoRoot)%(_TemplateGitFile.Identity)') And '%(_TemplateGitFile.Identity)' != '.template.config/$(MSBuildThisFileName)$(MSBuildThisFileExtension)' And '%(_TemplateGitFile.Identity)' != '.template.config/README.md'"
+            Pack="true"
+            PackagePath="content/ReactWeaver/%(_TemplateGitFile.RelativeDir)" />
+    </ItemGroup>
+  </Target>
+
+</Project>
