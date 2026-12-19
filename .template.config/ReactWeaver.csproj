@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <PackageId>ReactWeaver.Templates</PackageId>
     <Version>0.0.0-local</Version>
     <Authors>Toma Rosa</Authors>
     <Description>Weaving the power of ASP.NET Core and React into one seamless experience. Full Stack SPA Template.</Description>

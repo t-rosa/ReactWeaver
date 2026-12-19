@@ -5,7 +5,7 @@ Full-stack `dotnet new` template: an ASP.NET Core API with Identity, EF Core and
 ## Install
 
 ```bash
-dotnet new install ReactWeaver.Templates
+dotnet new install ReactWeaver
 ```
 
 ## Create a project

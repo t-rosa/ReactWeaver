@@ -9,7 +9,7 @@ Full-stack starter that ships a production-ready ASP.NET Core API with a modern 
 1. Install the template from NuGet
 
 ```bash
-dotnet new install ReactWeaver.Templates
+dotnet new install ReactWeaver
 ```
 
 Run `dotnet new update` later to get new versions.
@@ -53,8 +53,8 @@ Test local changes by packing and installing the template from the repository:
 
 ```bash
 dotnet pack .template.config
-dotnet new uninstall ReactWeaver.Templates
-dotnet new install .template.config/bin/Release/ReactWeaver.Templates.0.0.0-local.nupkg
+dotnet new uninstall ReactWeaver
+dotnet new install .template.config/bin/Release/ReactWeaver.0.0.0-local.nupkg
 ```
 
 The package contains exactly what git would ship (tracked and untracked files, minus `.gitignore`). Re-run the three commands after each change (`uninstall` reports "not found" the first time). Don't update with `install --force`: reinstalling the same version registers it twice and `dotnet new react-weaver` then fails with "Sequence contains more than one matching element". Avoid `dotnet new install .`: the engine scans `node_modules`, which makes every `dotnet new` very slow.
